@@ -97,3 +97,6 @@ Confirm the final GitHub repository name and update the canonical URL and sitema
 ## License
 
 The source code and visual design are personal portfolio materials for Karim Rabie. Do not reuse the personal content, certification links, or branding as your own.
+
+# karim-cloud-devops-portfolio
+Professional Cloud &amp; DevOps Engineering Portfolio
