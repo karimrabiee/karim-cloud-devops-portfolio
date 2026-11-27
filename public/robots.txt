@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://karimrabiee.github.io/karimcloud/sitemap.xml

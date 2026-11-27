@@ -1,0 +1,8 @@
+const header=document.querySelector('.site-header');const menuToggle=document.querySelector('.menu-toggle');const nav=document.querySelector('.site-nav');
+menuToggle?.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));});
+document.querySelectorAll('.site-nav a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuToggle?.setAttribute('aria-expanded','false');}));
+window.addEventListener('scroll',()=>header?.classList.toggle('scrolled',window.scrollY>16),{passive:true});
+const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+document.querySelectorAll('.expand-button').forEach(button=>button.addEventListener('click',()=>{const details=document.getElementById(button.getAttribute('aria-controls'));const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));details.classList.toggle('open',!expanded);}));
+document.querySelectorAll('.filter').forEach(filter=>filter.addEventListener('click',()=>{document.querySelectorAll('.filter').forEach(item=>item.classList.remove('active'));filter.classList.add('active');const value=filter.dataset.filter;document.querySelectorAll('.project-card').forEach(card=>{card.hidden=value!=='all'&&card.dataset.category!==value;});}));
+document.getElementById('year').textContent=new Date().getFullYear();
