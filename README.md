@@ -10,6 +10,8 @@ The site is intentionally built as a lightweight static application. It has no b
 - CSS-only cloud and network motion with `prefers-reduced-motion` support.
 - Recruiter-focused presentation of verified AWS and Terraform projects.
 - Interactive project filtering and expandable engineering notes.
+- Engineering Signals section covering repeatability, identity, boundaries, feedback, failure thinking, and cost awareness.
+- Downloadable single-page ATS resume at `/karim-rabie-eladl-resume.pdf`.
 - Certification verification links through Credly.
 - Responsive mobile navigation and layouts for desktop, tablet, and mobile.
 - Semantic HTML, keyboard-visible focus states, secure external links, favicon, sitemap, robots rules, and Open Graph metadata.

@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://karimrabiee.github.io/karimcloud/sitemap.xml
+Sitemap: https://karim-cloud-devops-portfolio.pages.dev/sitemap.xml

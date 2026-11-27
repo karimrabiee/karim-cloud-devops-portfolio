@@ -5,3 +5,29 @@
 
 /* Preview edit: a lightweight cloud/network atmosphere behind the hero. */
 .hero{position:relative;isolation:isolate;overflow:hidden}.hero:before,.hero:after{content:"";position:absolute;pointer-events:none;z-index:-1}.hero:before{inset:6% -12% 10%;background:radial-gradient(circle at 24% 34%,rgba(113,228,239,.12) 0 1px,transparent 2px),radial-gradient(circle at 68% 26%,rgba(255,197,106,.12) 0 1px,transparent 2px),radial-gradient(circle at 77% 72%,rgba(85,169,255,.12) 0 1px,transparent 2px),linear-gradient(115deg,transparent 22%,rgba(113,228,239,.055) 22.1%,transparent 22.4%,transparent 62%,rgba(255,197,106,.045) 62.1%,transparent 62.4%);background-size:180px 180px,230px 230px,260px 260px,100% 100%;mask-image:linear-gradient(90deg,transparent,black 18%,black 82%,transparent);opacity:.75;animation:heroDrift 18s ease-in-out infinite alternate}.hero:after{width:42vw;height:42vw;max-width:540px;max-height:540px;right:-15%;top:7%;border:1px solid rgba(113,228,239,.08);border-radius:50%;box-shadow:0 0 0 46px rgba(113,228,239,.025),0 0 0 92px rgba(113,228,239,.014);transform:rotate(-18deg);animation:heroOrbit 24s linear infinite}.hero-grid,.scroll-cue{position:relative;z-index:1}.brand-mark svg{width:22px;height:22px;display:block;overflow:visible}.mark-cloud{fill:rgba(113,228,239,.16);stroke:var(--cyan);stroke-width:1.35}.mark-signal{fill:var(--amber)}@keyframes heroDrift{0%{transform:translate3d(-1.5%,0,0);opacity:.42}100%{transform:translate3d(1.5%,1.5%,0);opacity:.85}}@keyframes heroOrbit{to{transform:rotate(342deg)}}@media(prefers-reduced-motion:reduce){.hero:before,.hero:after{animation:none}}
+
+/* Evidence-led signals and diagram polish */
+.button-secondary{color:var(--text);border:1px solid var(--line-bright);background:rgba(113,228,239,.04)}
+.button-secondary:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-2px)}
+.nav-resume{color:var(--text)!important;border:1px solid rgba(255,197,106,.38);padding:10px 13px;border-radius:9px;background:rgba(255,197,106,.04)}
+.nav-resume span{color:var(--amber);margin-left:4px}
+.signals-section{background:linear-gradient(180deg,rgba(10,31,51,.35),transparent)}
+.signal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border:1px solid var(--line);background:var(--line);border-radius:var(--radius);overflow:hidden}
+.signal-card{min-height:230px;padding:24px;background:linear-gradient(145deg,rgba(15,34,55,.95),rgba(7,18,31,.95));position:relative}
+.signal-card:hover{background:linear-gradient(145deg,rgba(19,49,72,.95),rgba(8,22,37,.95))}
+.signal-number{color:var(--amber);font:11px "SFMono-Regular",Consolas,monospace;letter-spacing:.12em}
+.signal-card h3{font-size:18px;margin:28px 0 9px;letter-spacing:-.025em}
+.signal-card p{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 18px}
+.signal-card b{display:block;color:#9dd8de;font:10px/1.4 "SFMono-Regular",Consolas,monospace;letter-spacing:.04em}
+.network-architecture,.healthcare-architecture{min-height:152px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:18px}
+.network-node{border:1px solid rgba(85,169,255,.35);background:rgba(34,70,116,.25);border-radius:8px;padding:9px 10px;text-align:center;color:#b9d9f3;font:10px/1.25 "SFMono-Regular",Consolas,monospace}
+.network-node.accent{border-color:rgba(113,228,239,.42);background:rgba(23,66,88,.32);color:#b7e5e8}
+.network-node small{display:block;color:#7290a8;font-size:8px;margin-top:3px}
+.network-architecture>span,.healthcare-architecture>span{color:var(--amber);font-size:16px}
+.network-cloud{position:absolute;right:18px;bottom:12px;color:#68849a;font:9px "SFMono-Regular",Consolas,monospace}
+.healthcare-architecture{flex-wrap:nowrap;overflow:auto;justify-content:flex-start}
+.healthcare-architecture .network-node{flex:0 0 auto}
+.project-card[hidden]{display:none}
+@media(max-width:900px){.signal-grid{grid-template-columns:repeat(2,1fr)}.nav-resume{display:none}}
+@media(max-width:680px){.signal-grid{grid-template-columns:1fr}.signal-card{min-height:0}.hero-actions{width:100%}.hero-actions .button{width:100%;justify-content:space-between}.healthcare-architecture{justify-content:flex-start}.network-cloud{position:static;width:100%;text-align:center}.site-nav .nav-resume{display:block;text-align:center}}
+@media(prefers-reduced-motion:reduce){.button-secondary:hover{transform:none}}
