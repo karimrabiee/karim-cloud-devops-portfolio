@@ -26,7 +26,7 @@
 )
 
 == Professional Summary
-AWS Certified Solutions Architect – Associate and HashiCorp Certified Terraform Associate focused on repeatable infrastructure delivery. Built and validated a two-AZ three-tier AWS application and a secure event-driven serverless pipeline using Terraform, GitHub Actions, IAM OIDC, and AWS security and observability services. Also maintains live client websites, with hands-on DNS, SSL, backups, responsive UX, and Cloudflare operations.
+Junior DevOps Engineer and AWS Certified Solutions Architect – Associate with HashiCorp Terraform Associate certification, focused on repeatable infrastructure delivery. Built and validated a two-AZ three-tier AWS application and a secure event-driven serverless pipeline using Terraform, GitHub Actions, IAM OIDC, and AWS security and observability services. Also maintains live client websites, with hands-on DNS, SSL, backups, responsive UX, and Cloudflare operations.
 
 == Technical Skills
 - *Infrastructure and delivery*: Terraform modules, remote state and locking, GitHub Actions, IAM OIDC, Git/GitHub, CI/CD
@@ -35,8 +35,8 @@ AWS Certified Solutions Architect – Associate and HashiCorp Certified Terrafor
 - *Programming and networking*: Python, Bash, JavaScript, HTML/CSS, Docker, Kubernetes concepts, TCP/IP, DNS, SSL/TLS, NAT, security groups, Cloudflare
 
 == Certifications
-#certificates(name: "AWS Certified Solutions Architect – Associate (SAA-C03)", issuer: "Amazon Web Services", date: "Issued Sep 2026 · Valid to Sep 2029", url: "credly.com/earner/earned/badge/1cdb1e21-054e-4958-8b5a-5cb115b66817")
-#certificates(name: "HashiCorp Certified: Terraform Associate (004)", issuer: "HashiCorp", date: "Issued Sep 2026 · Valid to Sep 2028", url: "credly.com/earner/earned/badge/8a81ca74-819c-4c95-953c-4701a9d97988")
+- *AWS Certified Solutions Architect – Associate (SAA-C03)* | Amazon Web Services | Issued Sep 2026 · Valid to Sep 2029 | Credly: credly.com/earner/earned/badge/1cdb1e21-054e-4958-8b5a-5cb115b66817
+- *HashiCorp Certified: Terraform Associate (004)* | HashiCorp | Issued Sep 2026 · Valid to Sep 2028 | Credly: credly.com/earner/earned/badge/8a81ca74-819c-4c95-953c-4701a9d97988
 
 == Selected Projects
 #project(name: "AWS Secure and Highly Available Three-Tier Web Application", role: "AWS · Terraform · GitHub Actions", dates: "Jul – Oct 2026", url: "github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture")
