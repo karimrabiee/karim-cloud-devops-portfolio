@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
-  <title id="title">Karim Rabie cloud engineering mark</title>
-  <desc id="desc">An original blue geometric K and orange signal mark for Karim Rabie.</desc>
-  <rect x="3" y="3" width="74" height="74" rx="22" fill="#f6f8ff" stroke="#2858d8" stroke-width="4"/>
-  <path d="M23 20v40M23 40l28-20M23 40l28 20" fill="none" stroke="#2858d8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M48 16h13L49 34h10L39 64l5-20H33Z" fill="#ec9958"/>
-  <circle cx="62" cy="61" r="4" fill="#2da56a"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc"><title id="title">Karim Rabie mark</title><desc id="desc">A simple blue Karim monogram with an amber signal dot.</desc><rect x="3" y="3" width="58" height="58" rx="16" fill="#f7f9ff" stroke="#2758d8" stroke-width="3"/><path d="M19 18v28M19 33l18-15M19 33l19 13" fill="none" stroke="#2758d8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 18v28M42 18h6a7 7 0 0 1 0 14h-6m0 0 9 14" fill="none" stroke="#2758d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="51" cy="11" r="4" fill="#e99a55"/></svg>
