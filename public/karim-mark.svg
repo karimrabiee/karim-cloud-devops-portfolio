@@ -1,13 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-labelledby="title desc">
   <title id="title">Karim Rabie cloud engineering mark</title>
-  <desc id="desc">A cyan cloud with an amber control-plane signal.</desc>
-  <defs>
-    <linearGradient id="g" x1="10" y1="9" x2="54" y2="55" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#71e4ef"/><stop offset="1" stop-color="#55a9ff"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="#07111f"/>
-  <path d="M15 43.5h30.4c5.7 0 9.6-4.2 9.6-9.1 0-4.7-3.4-8.1-8-8.9C45.6 19.6 40.7 16 35 16c-6.9 0-12.6 5-13.5 11.6A9.6 9.6 0 0 0 15 43.5Z" fill="url(#g)" fill-opacity=".22" stroke="url(#g)" stroke-width="2.3"/>
-  <path d="m35.8 20.8-8 12.2h6.4L32.4 45l9-13.6h-6.6l1-10.6Z" fill="#ffc56a"/>
-  <circle cx="51" cy="13" r="2.5" fill="#8cf2c2"/>
+  <desc id="desc">An original blue geometric K and orange signal mark for Karim Rabie.</desc>
+  <rect x="3" y="3" width="74" height="74" rx="22" fill="#f6f8ff" stroke="#2858d8" stroke-width="4"/>
+  <path d="M23 20v40M23 40l28-20M23 40l28 20" fill="none" stroke="#2858d8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 16h13L49 34h10L39 64l5-20H33Z" fill="#ec9958"/>
+  <circle cx="62" cy="61" r="4" fill="#2da56a"/>
 </svg>
