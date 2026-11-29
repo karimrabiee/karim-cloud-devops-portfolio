@@ -18,6 +18,19 @@ const required = ['robots.txt', 'sitemap.xml', 'site.webmanifest', '_headers', '
 required.forEach((f) => { if (!existsSync(join(dist, f))) fail(`missing in dist: ${f}`); });
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 
+const shellCv = new Set();
+const shellLabels = ['About','Portfolio','Resume','Journey','Notes','Contact','Terminal','Infrastructure','Design system'];
+for (const route of routes) {
+  const html = readFileSync(join(dist, route, 'index.html'), 'utf8');
+  const cvRefs = [...html.matchAll(/href=\"([^\"]+Karim_Rabie_Junior_DevOps_Engineer_CV\.pdf)\"/g)].map((m) => m[1]);
+  cvRefs.forEach((ref) => shellCv.add(ref));
+  if (!html.includes('aria-label=\"Availability\"')) fail(`${route || '/'}: missing shared availability label`);
+  if (!html.includes('class=\"profile-brand\"')) fail(`${route || '/'}: missing shared profile brand`);
+  shellLabels.forEach((label) => { if (!html.includes(`>${label}<`)) fail(`${route || '/'}: missing shell label ${label}`); });
+  const activeRail = (html.match(/<nav class=\"dashboard-nav\"[\s\S]*?<\/nav>/)?.[0].match(/class=\"active\"/g) || []).length;
+  if (activeRail !== 1) fail(`${route || '/'}: dashboard rail must have exactly one active item`);
+}
+if (shellCv.size !== 1) fail(`shell CV target drift: ${[...shellCv].join(', ')}`);
 const sitemap = readFileSync(join(dist, 'sitemap.xml'), 'utf8');
 const robots = readFileSync(join(dist, 'robots.txt'), 'utf8');
 if (!robots.includes(`${SITE}sitemap.xml`)) fail('robots.txt does not point at the sitemap');

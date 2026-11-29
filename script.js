@@ -46,7 +46,7 @@ menuButton?.addEventListener('click', () => setMenu(!nav.classList.contains('ope
 $$('#site-nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuButton.focus(); } });
 matchMedia('(min-width: 1101px)').addEventListener?.('change', (e) => { if (e.matches) setMenu(false); });
-$('.bn-more')?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+$('.bn-more')?.addEventListener('click', (e) => { const open = !nav.classList.contains('open'); setMenu(open); e.currentTarget.setAttribute('aria-expanded', String(open)); });
 
 /* ---------- diagrams: draw in once, run packets only while visible ---------- */
 const svgs = $$('svg.anim');
@@ -166,11 +166,11 @@ const pipeline = (() => {
   };
   const say = (text) => { readout.textContent = text; };
   const showFinished = () => {
-    paint(steps.length); list.style.setProperty('--p', '1'); list.dataset.running = 'false'; say(finalNote); finished = true; running = false;
+    paint(steps.length); list.style.setProperty('--p', '1'); list.dataset.running = 'false'; list.setAttribute('aria-busy', 'false'); say(finalNote); if (replayBtn) { replayBtn.disabled = false; replayBtn.textContent = 'Replay'; replayBtn.setAttribute('aria-label', 'Replay deployment walkthrough'); } finished = true; running = false;
   };
-  function stop() { clearTimeout(timer); running = false; list.dataset.running = 'false'; }
+  function stop() { clearTimeout(timer); running = false; list.dataset.running = 'false'; list.setAttribute('aria-busy', 'false'); if (replayBtn) { replayBtn.disabled = false; replayBtn.textContent = 'Replay'; replayBtn.setAttribute('aria-label', 'Replay deployment walkthrough'); } }
   function run(loop) {
-    stop(); finished = false; running = true; list.dataset.running = 'true';
+    stop(); finished = false; running = true; list.dataset.running = 'true'; list.setAttribute('aria-busy', 'true'); if (replayBtn) { replayBtn.disabled = true; replayBtn.textContent = 'Running…'; replayBtn.setAttribute('aria-label', 'Deployment walkthrough running'); }
     let i = 0;
     const tick = () => {
       if (i >= steps.length) {
