@@ -3,9 +3,4 @@ dist/
 .env
 .env.*
 .DS_Store
-# Generated resume review/build artifacts
-resume/review/
-resume/*.pdf
-resume/*.verify.json
-.typst-build-plan.json
-.typst-content-manifest.json
+*.log

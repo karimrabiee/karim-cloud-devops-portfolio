@@ -26,7 +26,7 @@ This is the critique of the first version of the site and the CV, seen from the 
 
 | Finding | What changed |
 | --- | --- |
-| Dark navy with a cyan accent, numbered section labels, all-caps eyebrows and one accented word in every headline are the usual template look. | New direction: a light sky with drifting clouds and a blueprint grid, an architecture diagram as the hero, Bricolage Grotesque and Source Sans 3 (the same pair as your CV page), sentence-case headings, numbers only where the content really is a sequence (the pipeline). The site opens in a night theme (a sticky profile card, sky with stars and clouds) and has a light theme on the toggle. The layout follows the structure of the reference portfolio you sent: profile card, availability, CV button, search shortcut, areas of work, terminal. |
+| Dark navy with a cyan accent, numbered section labels, all-caps eyebrows and one accented word in every headline are the usual template look. | New direction: a light sky with drifting clouds and a blueprint grid, an architecture diagram as the hero, Inter Display for headings and Source Sans 3 for reading, both self-hosted, sentence-case headings, numbers only where the content really is a sequence (the pipeline). The site opens in a night theme (a sticky profile card, sky with stars and clouds) and has a light theme on the toggle. The layout follows the structure of the reference portfolio you sent: profile card, availability, CV button, search shortcut, areas of work, terminal. |
 | Motion was decorative and could not be stopped. | One orchestrated entrance, diagrams that only animate while visible, and a pause button next to the moving content. `prefers-reduced-motion` turns it all off, and the pipeline walkthrough then shows its final state. |
 | Diagrams were unreadable on phones. | They scroll sideways inside their frame with a hint, instead of shrinking to unreadable text. |
 
@@ -56,8 +56,14 @@ These are in your documents, but a few look unusual or could cost you credibilit
 4. **Credly.** The CV states the exam codes SAA-C03 and Terraform 004 and the validity dates. Check that they match your Credly badges exactly.
 5. **Freelance details.** Six live sites, Riyadh and Jeddah, Dec 2022 to present, are taken from your CV. Make sure your clients are comfortable with their sites being listed.
 6. **Graduation project.** The CV describes it in one line. Add a short testing and limits note in its repository, as the other projects have.
-7. **Profile photo.** Portfolios like the reference site you sent usually have one. This site does not, because none was supplied. A neutral professional photo would help.
+7. **Arabic version.** Employers in Saudi Arabia may read Arabic first. The pages are structured so an Arabic copy can be added. Say if you want it.
+8. **Profile photo.** Portfolios like the reference site you sent usually have one. This site does not, because none was supplied. A neutral professional photo would help.
 
 ## What was not tested
 
 The build environment had no network access, so these were not run: `npm ci` and `vite build` (the site was tested as static files with the `public/` folder served at the root, which is how Vite and Cloudflare Pages serve it), Lighthouse, and loading the fonts from Google Fonts (the layout was checked with the fallback fonts, so text widths will differ slightly). Run `npm run verify` locally once, and run Lighthouse on the deployed URL.
+
+
+## Second pass
+
+The site was restructured into eight pages after a closer study of the reference portfolio. The plan, the defects found in my own work (including a hero diagram that rendered as `{{HERO}}` text) and the test results are in `docs/REVIEW-PLAN.md`.

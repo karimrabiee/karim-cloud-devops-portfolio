@@ -1,0 +1,17 @@
+# Karim Rabie
+
+> Junior DevOps engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure as code and ships it through GitHub Actions pipelines that sign in with IAM OIDC. Open to junior DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, hybrid or remote, and open to relocation.
+
+## Pages
+- [About](https://karim-cloud-devops-portfolio.pages.dev/): profile, track record, areas of work
+- [Portfolio](https://karim-cloud-devops-portfolio.pages.dev/portfolio/): four projects with architecture diagrams, certifications and courses
+- [Resume](https://karim-cloud-devops-portfolio.pages.dev/resume/): experience, tools and technologies, education
+- [Journey](https://karim-cloud-devops-portfolio.pages.dev/journey/): timeline of courses, projects and certifications
+- [Contact](https://karim-cloud-devops-portfolio.pages.dev/contact/)
+- [Infrastructure](https://karim-cloud-devops-portfolio.pages.dev/infrastructure/): how this site is delivered and how the Terraform project deploys
+
+## Facts
+- Certifications are verifiable on Credly: https://www.credly.com/users/karim.rabie
+- Source code: https://github.com/karimrabiee
+- CV (PDF): https://karim-cloud-devops-portfolio.pages.dev/Karim_Rabie_Junior_DevOps_Engineer_CV.pdf
+- Test results on the site come from a Terraform dev environment and manual builds, and are shown with their limits.
