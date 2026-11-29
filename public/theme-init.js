@@ -4,7 +4,7 @@
   d.classList.add('js');
   var theme = null, motion = null;
   try { theme = localStorage.getItem('theme'); motion = localStorage.getItem('motion'); } catch (e) {}
-  d.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
+  d.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   d.setAttribute('data-motion', (motion === 'on' || (!reduce && motion !== 'off')) ? 'on' : 'off');
 })();

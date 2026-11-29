@@ -311,7 +311,7 @@ if (palette) {
   const go = (path) => { location.href = ROOT + path; };
   const ext = (url) => () => window.open(url, '_blank', 'noopener');
   const commands = [
-    ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
+      ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Notes', '#notes'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
       .map(([label, path]) => ({ group: 'Page', label, run: () => go(path) })),
     { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('portfolio/#project-nimbus') },
     { group: 'Project', label: 'Image processing pipeline: diagrams', run: () => go('portfolio/#project-pipeline') },
@@ -567,3 +567,40 @@ if (swatches.length) {
 }
 
 $('#year')&&($('#year').textContent = String(new Date().getFullYear()));
+
+/* ---------- multi-page navigation polish ---------- */
+(() => {
+  document.body.classList.add('route-ready');
+  const progress = document.createElement('div');
+  progress.className = 'route-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.append(progress);
+  const normalize = (url) => `${url.pathname.replace(/\/+$/, '') || '/'}${url.search}`;
+  const current = normalize(new URL(location.href));
+  $$('a[href]').forEach((a) => {
+    if (a.matches('.dashboard-nav a, .site-nav a')) {
+      try {
+        const url = new URL(a.href, location.href);
+        const samePath = normalize(url) === current;
+        const sameSection = location.hash ? url.hash === location.hash : (!url.hash || url.hash === '#about');
+        const same = samePath && sameSection;
+        a.classList.toggle('active', same);
+        if (same) a.setAttribute('aria-current', 'page'); else if (a.getAttribute('aria-current') === 'page') a.removeAttribute('aria-current');
+      } catch {}
+    }
+  });
+  const isTransitionable = (a, event) => {
+    if (!a || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+    if (a.target && a.target !== '_self' || a.hasAttribute('download') || a.closest('nav[aria-label="Footer"]')) return false;
+    const url = new URL(a.href, location.href);
+    return url.origin === location.origin && normalize(url) !== current;
+  };
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest?.('a[href]');
+    if (!isTransitionable(a, event)) return;
+    event.preventDefault();
+    progress.classList.add('is-on');
+    document.body.classList.add('route-leaving');
+    window.setTimeout(() => { location.href = a.href; }, 190);
+  });
+})();
