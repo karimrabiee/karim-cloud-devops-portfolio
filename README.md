@@ -1,94 +1,107 @@
-# Karim Rabie: Cloud and DevOps portfolio
+# Karim Rabie — Cloud & DevOps Portfolio
 
-Source for [karim-cloud-devops-portfolio.pages.dev](https://karim-cloud-devops-portfolio.pages.dev/), the portfolio of Karim Rabie, a junior DevOps engineer focused on AWS, Terraform and CI/CD.
+A fast, responsive personal portfolio for Karim Rabie, a Junior DevOps Engineer focused on AWS, Terraform, GitHub Actions, CI/CD, and secure cloud infrastructure.
 
-It is a static site with no backend, no database, no tracking and no runtime secrets. The only third-party request is Google Fonts.
+The site is intentionally built as a lightweight static application. It has no backend, database, authentication, tracking dependency, or runtime secrets.
 
-## What is on the page
+## Highlights
 
-- Night theme by default (light theme on the toggle), with a sticky profile card on wide screens: availability, CV download, contact and links.
-- Hero with a starry sky, drifting clouds, a typed tool line and an animated diagram of how a change reaches AWS and how user traffic flows. A pause button and `prefers-reduced-motion` stop all motion.
-- "What I work on": four areas, each tied to something done in a project.
-- A list of what the projects have measured, each with its limit stated next to it.
-- Four projects. Each has an architecture diagram: an animated overview plus the full diagram (zoomable viewer) where one exists.
-- A step-by-step walkthrough of the Terraform deploy pipeline (`ci.yml` and `terraform-deploy.yml`).
-- Skills (built in projects vs learned in courses), experience, certifications with Credly links, education.
-- Quick search on `Ctrl+K` / `Cmd+K`, and a small terminal that answers with facts from the CV.
-- CV download (PDF), light and dark themes, schema.org `Person` data, Open Graph and Twitter cards, sitemap, robots, web manifest.
+- Cloud-control-plane visual identity with a restrained dark navy, cyan, and amber system.
+- Original Karim Rabie cloud/control-plane logo, favicon, and supplied portrait profile asset.
+- Reference-inspired editorial homepage with availability status, track record, areas of work, and rotating capability line.
+- CSS-only cloud and network motion with `prefers-reduced-motion` support.
+- Recruiter-focused presentation of verified AWS and Terraform projects.
+- Interactive project filtering and expandable engineering notes.
+- Engineering Signals section covering repeatability, identity, boundaries, feedback, failure thinking, and cost awareness.
+- Downloadable single-page ATS resume at `/Karim-Rabie-Eladl-Cloud-DevOps-Engineer-Resume.pdf`.
+- Certification verification links through Credly.
+- Responsive mobile navigation and layouts for desktop, tablet, and mobile.
+- Semantic HTML, keyboard-visible focus states, secure external links, favicon, sitemap, robots rules, and Open Graph metadata.
+- `reference-inspired-redesign-plan.md` and `manus-reference-inspired-redesign-prompt.md` document the merge direction and reusable execution brief.
+
+## Technology
+
+- Semantic HTML5
+- Modern CSS
+- Vanilla JavaScript
+- Vite 6
+- GitHub Actions
+- GitHub Pages or Cloudflare Pages
 
 ## Run locally
 
-Requires Node.js 20 or newer.
+Requirements: Node.js 20 or newer.
 
 ```bash
 npm ci
-npm run dev        # http://localhost:3000
+npm run dev
 ```
 
-## Build and check
+Open `http://localhost:3000` in a browser.
+
+## Build and preview production output
 
 ```bash
-npm run verify     # vite build, then scripts/check.mjs
-npm run preview    # serve dist/ on http://localhost:3000
+npm run build
+npm run preview
 ```
 
-`scripts/check.mjs` fails if the output is missing files, links to a file that does not exist, the canonical / `og:url` / sitemap / robots URLs disagree, an image has no alt text, there is not exactly one `<h1>`, ids are duplicated, or the first-load HTML + CSS + JS is over 250 KB. The same check runs in `.github/workflows/ci.yml`.
+The production files are generated in `dist/`.
 
-## Where to change things
+## Deploy to GitHub Pages
 
-| What | File |
-| --- | --- |
-| All text, project details, links | `index.html` |
-| Colors, type, layout, motion | `styles.css` (tokens are at the top) |
-| Theme, menu, diagrams, search, terminal | `script.js` |
-| CV (the file people download) | `public/Karim_Rabie_Junior_DevOps_Engineer_CV.pdf`. Replace the file and keep the name. |
-| Architecture images | `public/images/`. Each has a full-size file and a 1300 px version (`-1300.webp`). Keep the same names, or update the `data-full` and `src` attributes in `index.html`. |
-| Security headers and caching | `public/_headers` (Cloudflare Pages) |
-| Social image | `public/og-image.png` (1200 x 630) |
+The repository includes `.github/workflows/deploy.yml` for automatic deployment.
 
-The terminal answers and the quick-search entries are written in `script.js`. If a project, certification or link changes, update them there too.
+1. Create a GitHub repository named `karimcloud` under the `karimrabiee` account, or use another repository name.
+2. Push the project to the repository's `main` branch.
+3. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+4. Every push to `main` will build and deploy the site.
 
-## Deploy
+If the repository name is not `karimcloud`, update the canonical URL, Open Graph URL, and sitemap URL in `index.html`, `public/robots.txt`, and `public/sitemap.xml`.
 
-### Cloudflare Pages (current)
+Expected URL for the default repository name:
+
+```text
+https://karimrabiee.github.io/karimcloud/
+```
+
+## Deploy to Cloudflare Pages
+
+Use the same repository with these settings:
 
 - Framework preset: **Vite**
 - Build command: `npm run build`
 - Output directory: `dist`
-- Node.js version: `22`
+- Node.js version: `20`
 - Environment variables: none
-
-`public/_headers` sets a Content-Security-Policy that allows only this site, Google Fonts and inline-free scripts. If you turn on Cloudflare Web Analytics, add `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src`, otherwise the beacon is blocked.
-
-### GitHub Pages (optional)
-
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. In **Settings, Pages**, set **Source** to **GitHub Actions**. Asset paths are relative (`base: "./"` in `vite.config.js`), so a project-site sub-path works. Cloudflare Pages and GitHub Pages can run side by side, but only one should be the canonical URL.
-
-### If the domain changes
-
-Update the URL in these places, then run `npm run verify`:
-
-- `index.html`: `canonical`, `og:url`, `og:image`, `twitter:image`, and the JSON-LD block
-- `public/sitemap.xml` and `public/robots.txt`
 
 ## Repository structure
 
 ```text
 .
-├── .github/workflows/   ci.yml (build and check), deploy.yml (GitHub Pages)
-├── docs/REVIEW.md       Expert review notes and the list of facts to confirm
-├── public/              CV, images, icons, manifest, sitemap, robots, headers, 404
-├── scripts/check.mjs    Post-build checks
-├── index.html           Content and SEO metadata
-├── styles.css           Design system, layout, motion
-├── script.js            Behavior
-└── vite.config.js       Relative asset paths
+├── .github/workflows/deploy.yml  # GitHub Pages deployment
+├── public/                       # Logo, portrait, favicon, resume, sitemap, robots, route metadata
+├── index.html                    # Page structure and SEO metadata
+├── styles.css                    # Design system, responsive layout, motion
+├── script.js                     # Navigation, filters, expandable project notes
+├── vite.config.js                # Relative asset paths for Pages deployments
+├── package.json                  # Scripts and pinned build dependency
+└── README.md                     # Project and deployment documentation
 ```
 
 ## Content integrity
 
-Everything on the site comes from Karim's CV, certifications and public repositories. It does not claim employment, customer testimonials, production uptime or traffic that the projects do not have. Test results are shown with their limits (a single failover test, a dev environment, a WAF count that includes probe traffic).
+The portfolio uses only the professional information supplied for Karim Rabie: public profile links, certifications, education, freelance background, and independently built technical projects. It does not claim seniority, employment, customer testimonials, production guarantees, repository activity, or unsupported deployment metrics.
+
+A single-page ATS CV is included at `public/Karim-Rabie-Eladl-Cloud-DevOps-Engineer-Resume.pdf`, with the previous lowercase filename retained as a compatibility alias.
+
+## Customization before publishing
+
+Confirm the final GitHub repository name and update the canonical URL and sitemap if needed. Replace the placeholder production URL only after the repository is created. Review the public email address and profile links before making the repository public.
 
 ## License
 
-The code and design are personal portfolio material. Please do not reuse the personal content, certification links or branding as your own.
+The source code and visual design are personal portfolio materials for Karim Rabie. Do not reuse the personal content, certification links, or branding as your own.
+
+# karim-cloud-devops-portfolio
+Professional Cloud &amp; DevOps Engineering Portfolio
