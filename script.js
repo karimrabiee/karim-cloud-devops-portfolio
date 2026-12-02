@@ -31,6 +31,8 @@ syncThemeUi();
 const header = $('.site-header');
 const nav = $('#site-nav');
 const menuButton = $('.menu-toggle');
+const moreButton = $('.bn-more');
+let menuOpener = menuButton || moreButton;
 const onScroll = () => {
   header?.classList.toggle('scrolled', window.scrollY > 8);
 };
@@ -38,15 +40,24 @@ addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
 function setMenu(open) {
+  if (!nav) return;
   nav.classList.toggle('open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  menuButton?.setAttribute('aria-expanded', String(open));
+  menuButton?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  moreButton?.setAttribute('aria-expanded', String(open));
+  if (!open && menuOpener && menuOpener.offsetParent !== null) menuOpener.focus();
 }
-menuButton?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+menuButton?.addEventListener('click', (event) => {
+  menuOpener = event.currentTarget;
+  setMenu(!nav?.classList.contains('open'));
+});
 $$('#site-nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuButton.focus(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav?.classList.contains('open')) setMenu(false); });
 matchMedia('(min-width: 1101px)').addEventListener?.('change', (e) => { if (e.matches) setMenu(false); });
-$('.bn-more')?.addEventListener('click', (e) => { const open = !nav.classList.contains('open'); setMenu(open); e.currentTarget.setAttribute('aria-expanded', String(open)); });
+moreButton?.addEventListener('click', (event) => {
+  menuOpener = event.currentTarget;
+  setMenu(!nav?.classList.contains('open'));
+});
 
 /* ---------- diagrams: draw in once, run packets only while visible ---------- */
 const svgs = $$('svg.anim');
