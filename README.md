@@ -1,6 +1,6 @@
 # Karim Rabie: Cloud and DevOps portfolio
 
-Source for [karim-cloud-devops-portfolio.pages.dev](https://karim-cloud-devops-portfolio.pages.dev/), the portfolio of Karim Rabie, a junior DevOps engineer focused on AWS, Terraform and CI/CD.
+Source for [Karim Rabie’s GitHub Pages portfolio](https://karimrabiee.github.io/karim-cloud-devops-portfolio/), the portfolio of Karim Rabie, a junior DevOps engineer focused on AWS, Terraform and CI/CD.
 
 It is a static, multi-page site with no backend, no database, no tracking, no runtime secrets and no third-party requests. Fonts are self-hosted.
 
@@ -55,19 +55,19 @@ The terminal answers and the quick-search entries are written in `script.js`. If
 
 ## Deploy
 
-### Cloudflare Pages (current)
+### GitHub Pages (current)
 
-- Framework preset: **Vite**
+- Workflow: `.github/workflows/deploy.yml`
 - Build command: `npm run build`
 - Output directory: `dist`
 - Node.js version: `22`
 - Environment variables: none
 
-`public/_headers` sets a Content-Security-Policy that allows only this origin. If you turn on Cloudflare Web Analytics, add `https://static.cloudflareinsights.com` to `script-src` and `https://cloudflareinsights.com` to `connect-src`, otherwise the beacon is blocked.
+GitHub Pages serves the static `dist` output through the included Actions workflow. `public/_headers` is retained as Cloudflare-specific source documentation and is not treated as proof of headers on GitHub Pages.
 
-### GitHub Pages (optional)
+### Cloudflare Pages (alternative)
 
-`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. In **Settings, Pages**, set **Source** to **GitHub Actions**. Asset paths are relative (`base: "./"` in `vite.config.js`), so a project-site sub-path works. Cloudflare Pages and GitHub Pages can run side by side, but only one should be the canonical URL.
+`.github/workflows/deploy.yml` builds and deploys to GitHub Pages on every push to `main`. In **Settings, Pages**, set **Source** to **GitHub Actions**. Asset paths are relative (`base: "./"` in `vite.config.js`), so a project-site sub-path works. Cloudflare Pages and GitHub Pages can run side by side, but only one should be the canonical URL; the current canonical URL is the GitHub Pages URL above.
 
 ### If the domain changes
 
@@ -83,7 +83,7 @@ Update the URL in these places, then run `npm run verify`:
 .
 ├── .github/workflows/   ci.yml (build and check), deploy.yml (GitHub Pages)
 ├── docs/REVIEW.md       Expert review notes and the list of facts to confirm
-├── docs/REVIEW-PLAN.md  Review plan, test matrix and results
+├── docs/REVIEW.md       Review findings, evidence boundaries and follow-up notes
 ├── public/              CV, images, icons, manifest, sitemap, robots, headers, 404
 ├── scripts/check.mjs    Post-build checks
 ├── index.html           Home page (the other pages are in their own folders)
