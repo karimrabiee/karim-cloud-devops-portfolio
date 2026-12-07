@@ -1,1 +1,4 @@
-Inter Display is distributed under the SIL Open Font License 1.1 (https://rsms.me/inter/license/). Source Sans 3: see SourceSans3-OFL.txt.
+Poppins: SIL Open Font License 1.1 (Indian Type Foundry).
+DM Sans: SIL Open Font License 1.1 (Colophon Foundry, Google).
+Mono (DejaVu Sans Mono): Bitstream Vera license / public domain extensions, free to redistribute.
+All fonts are subset to Latin and stored as WOFF.
