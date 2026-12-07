@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A WAF block count is not a measure of accuracy | Karim Rabie</title>
+  <meta name="description" content="My WAF metrics showed 539 of 699 requests blocked. Here is why I do not use that number as a result, and what I use instead." />
+  <meta name="author" content="Karim Rabie Eladl" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <link rel="canonical" href="%VITE_SITE_URL%blog/waf-block-count/" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f4f6fb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Karim Rabie" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Karim Rabie" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="A WAF block count is not a measure of accuracy | Karim Rabie" />
+  <meta property="og:description" content="My WAF metrics showed 539 of 699 requests blocked. Here is why I do not use that number as a result, and what I use instead." />
+  <meta property="og:url" content="%VITE_SITE_URL%blog/waf-block-count/" />
+  <meta property="og:image" content="%VITE_SITE_URL%images/blog/waf-block-count.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Karim Rabie, Junior DevOps Engineer: AWS, Terraform and CI/CD" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="A WAF block count is not a measure of accuracy | Karim Rabie" />
+  <meta name="twitter:description" content="My WAF metrics showed 539 of 699 requests blocked. Here is why I do not use that number as a result, and what I use instead." />
+  <meta name="twitter:image" content="%VITE_SITE_URL%images/blog/waf-block-count.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preload" href="/fonts/Poppins-Regular.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/DMSans-Var.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/Mono-Bold.woff" as="font" type="font/woff" crossorigin />
+  <script src="../../theme-init.js"></script>
+  <script type="module" src="/script.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "A WAF block count is not a measure of accuracy", "description": "My WAF metrics showed 539 of 699 requests blocked. Here is why I do not use that number as a result, and what I use instead.", "datePublished": "2026-11-29", "dateModified": "2026-11-29", "image": "%VITE_SITE_URL%images/blog/waf-block-count.png", "author": {"@type": "Person", "name": "Karim Rabie", "url": "%VITE_SITE_URL%"}, "mainEntityOfPage": "%VITE_SITE_URL%blog/waf-block-count/", "keywords": "AWS WAF, Security, Testing"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Karim Rabie", "item": "%VITE_SITE_URL%"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "%VITE_SITE_URL%blog/"}, {"@type": "ListItem", "position": 3, "name": "A WAF block count is not a measure of accuracy", "item": "%VITE_SITE_URL%blog/waf-block-count/"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M1 1.5 8.5 5 1 8.5z" /></marker>
+      <marker id="ahb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-b" d="M1 1.5 8.5 5 1 8.5z" /></marker>
+      <marker id="aha" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-a" d="M1 1.5 8.5 5 1 8.5z" /></marker>
+      <symbol id="cloud" viewBox="0 0 320 120"><path d="M34 112C10 112 0 93 12 79c8-10 22-12 33-8 2-27 26-43 54-38 14-23 47-31 73-16 17-9 44-5 57 15 24-6 52 7 54 33 24 3 40 22 28 41-6 9-18 15-31 15H34Z" /></symbol>
+      <symbol id="art" viewBox="0 0 300 330"><polygon points="0,0 100,0 50,87" fill="#d98f6f"/><polygon points="100,0 200,0 150,87" fill="#f9b996"/><polygon points="50,87 150,87 100,174" fill="#f9b996"/><polygon points="0,0 50,87 -50,87" fill="#f9b996"/><polygon points="50,87 100,174 0,174" fill="#6f93ee"/><polygon points="0,174 100,174 50,261" fill="#8fb0f3"/><polygon points="150,87 250,87 200,174" fill="#d98f6f"/><polygon points="100,174 200,174 150,261" fill="#8fb0f3"/><polygon points="200,0 300,0 250,87" fill="#f9b996" opacity=".6"/></symbol>
+    </defs>
+  </svg>
+  <div class="bg-art" aria-hidden="true"><svg class="art art-tl" viewBox="0 0 300 330"><use href="#art"/></svg><svg class="art art-br" viewBox="0 0 300 330"><use href="#art"/></svg></div>
+  <div class="page">
+    <header class="top" id="top">
+      <div class="who">
+        <a class="avatar-link" href="../../" aria-label="Karim Rabie, home"><img class="avatar" src="/images/karim-avatar-160.webp" width="80" height="80" alt="Karim Rabie" /></a>
+        <div><p class="name"><b>Karim</b> Rabie</p><p class="role">Junior DevOps Engineer</p></div>
+      </div>
+      <div class="avail">
+        <p class="label">Availability</p>
+        <p class="status"><i class="dot-live" aria-hidden="true"></i>Available for work and projects</p>
+        <p class="mono-note">Replies within 24h</p>
+      </div>
+      <div class="actions">
+        <a class="btn-cv" href="../../Karim_Rabie_Junior_DevOps_Engineer_CV.pdf" download><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.500-4.500M12 15l-4.500-4.500M4 20h16"/></svg>Download CV</span><span class="btn-cv-tag">ATS</span></a>
+        <a class="mail" href="mailto:kareemrabie2020@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>kareemrabie2020@gmail.com</a>
+        <div class="social"><a href="https://www.linkedin.com/in/karim-rabiee/" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.500h3V19H5zM6.500 4.500a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM11 9.500h2.800v1.300c.5-.9 1.600-1.500 3-1.500 3 0 3.500 2 3.500 4.400V19h-3v-4.700c0-1.200 0-2.500-1.600-2.500S14 13 14 14.200V19h-3z"/></svg></a><a href="https://github.com/karimrabiee" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.200-4-2-6-2.500m12 4.500v-3.200a2.800 2.800 0 0 0-.8-2.200c2.700-.3 5.500-1.300 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.300 4.300 0 0 0-.1-3.200s-1-.3-3.300 1.300a11.400 11.400 0 0 0-6 0C6.700 3.500 5.700 3.800 5.700 3.800a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4.300 10.200c0 4.600 2.800 5.700 5.500 6a2.800 2.800 0 0 0-.8 2.200V21"/></svg></a><a href="https://www.credly.com/users/karim.rabie" aria-label="Credly badges" title="Credly badges" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.500c0 4.500 3 7.500 7 9.500 4-2 7-5 7-9.500V6zM8.800 11.800l2.200 2.200 4.200-4.200"/></svg></a></div>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="side" aria-label="Site navigation">
+        <nav aria-label="Pages"><a href="../../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg><span>About</span></a><a href="../../portfolio/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Portfolio</span></a><a href="../../resume/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Resume</span></a><a href="../../journey/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg><span>Journey</span></a><a href="../../blog/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.500C5 4.500 8 4.500 12 6.500c4-2 7-2 9-1V19c-2-1-5-1-9 1-4-2-7-2-9-1z M12 6.500V20"/></svg><span>Blog</span></a><a href="../../contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg><span>Contact</span></a><a href="../../terminal/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg><span>Terminal</span></a><a href="../../infrastructure/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg><span>Infrastructure</span></a><a href="../../design-system/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 2 10h8zM14 3h7v7h-7zM12 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg><span>Design System</span></a></nav>
+        <div class="side-tools">
+          <button class="tool-btn search-btn" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/></svg><span>Search</span><kbd>Ctrl+K</kbd></button>
+          <button class="tool-btn theme-btn" type="button"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg><span class="theme-label">Light</span></button>
+        </div>
+      </aside>
+      <main id="main" class="main">
+        <p class="crumbs"><a href="../../blog/">← All posts</a></p>
+        <header class="page-head article-head"><p class="meta">Nov 2026 · 3 min read · EN</p><h1>A WAF block count is not a measure of accuracy<span class="dot">.</span></h1><span class="bar"></span><p class="lead">My WAF metrics showed 539 of 699 requests blocked. Here is why I do not use that number as a result, and what I use instead.</p></header>
+        <figure class="article-cover"><img src="/images/blog/waf-block-count.webp" width="1200" height="630" alt="Cover: 539 of 699 blocked. So what?" decoding="async" /></figure>
+        <div class="prose">
+<p>While testing Nimbus Store, I looked at the WAF metrics for my test window and saw 539 of 699 requests blocked. It is tempting to read that as 77% blocked and to put it on a portfolio. I decided not to, and this post is about why.</p>
+<h2>What the number actually contains</h2>
+<p>The count includes background probe traffic. A public load balancer starts receiving scans very quickly, and most of those requests are not tests I wrote. So the figure mixes three different things:</p>
+<ul>
+<li>requests I sent on purpose to test a rule;</li>
+<li>automated probes that I did not send;</li>
+<li>ordinary requests from my own checks.</li>
+</ul>
+<p>A block rate over that mix says very little about whether the rules are accurate. It does not tell me about false positives, and it does not tell me which attacks were missed.</p>
+<h2>What I use as evidence</h2>
+<p>A single, controlled test is smaller but honest. I sent a crafted cross-site scripting request to the application, and AWS WAF answered with HTTP 403. That is one result about one rule, and I write it that way.</p>
+<p>On my image-processing pipeline I tested representative XSS and SQL injection requests and a direct request to the S3 bucket, which was denied. Each of these is a named check, not a percentage.</p>
+<h2>A better way to measure</h2>
+<p>If I wanted a real number, I would define a set of known-bad and known-good requests in advance, run them in a repeatable test, and count both kinds of errors. I would report that set, not the console total.</p>
+<div class="note">I keep the 539 of 699 figure on my portfolio, next to its explanation, because hiding an awkward number would be worse than explaining it.</div>
+<h2>The habit I took from it</h2>
+<p>Every number I publish now comes with three things: where it was measured, what it includes, and what it does not show.</p>
+</div>
+        <ul class="tag-list"><li>AWS WAF</li><li>Security</li><li>Testing</li></ul>
+        <div class="article-foot"><a class="text-link" href="../../blog/">← Back to all posts</a><button class="chip" type="button" data-copy-url><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg> Copy link</button><a class="text-link" href="../../portfolio/">See the projects →</a></div>
+        <section class="sec"><h2 class="sec-title">Keep reading</h2><ul class="writing-list"><li><time datetime="2026-11-29">Nov 2026</time><a href="../../blog/console-before-terraform/">Why I build in the AWS Console before I write Terraform</a></li><li><time datetime="2026-11-29">Nov 2026</time><a href="../../blog/github-actions-oidc-aws/">GitHub Actions to AWS without access keys</a></li></ul></section>
+      </main>
+    </div>
+    <footer class="foot">
+      <a class="foot-link" href="../../portfolio/">See the DevOps Cloud portfolio →</a>
+      <p><img src="/logo-mark.svg" width="22" height="22" alt="" /><span>© <span id="year">2026</span> Karim Rabie Eladl</span><span>·</span><a href="../../contact/">Contact</a><span>·</span><a href="https://github.com/karimrabiee/karim-cloud-devops-portfolio" target="_blank" rel="noopener noreferrer">Source</a></p>
+    </footer>
+  </div>
+  <nav class="bottom-nav" aria-label="Quick navigation"><a href="../../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg><span>About</span></a><a href="../../portfolio/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Portfolio</span></a><a href="../../resume/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg><span>Resume</span></a><a href="../../blog/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.500C5 4.500 8 4.500 12 6.500c4-2 7-2 9-1V19c-2-1-5-1-9 1-4-2-7-2-9-1z M12 6.500V20"/></svg><span>Blog</span></a><a href="../../contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg><span>Contact</span></a><button class="bn-more" type="button" aria-expanded="false" aria-controls="more-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button></nav>
+  <div class="sheet" id="more-sheet" role="dialog" aria-label="More pages"><div class="sheet-bg"></div><div class="sheet-panel"><a href="../../journey/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg>Journey</a><a href="../../terminal/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 4 4-4 4M12 17h7"/></svg>Terminal</a><a href="../../infrastructure/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>Infrastructure</a><a href="../../design-system/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3 2 10h8zM14 3h7v7h-7zM12 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>Design System</a>
+    <button class="search-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.200-4.200"/></svg>Search</button>
+    <button class="theme-btn" type="button"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500Z"/></svg><span class="theme-label">Light</span></button>
+    <div class="sheet-social"><a href="mailto:kareemrabie2020@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></a><a href="https://www.linkedin.com/in/karim-rabiee/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.500h3V19H5zM6.500 4.500a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400zM11 9.500h2.800v1.300c.5-.9 1.600-1.500 3-1.500 3 0 3.500 2 3.500 4.400V19h-3v-4.700c0-1.200 0-2.500-1.600-2.500S14 13 14 14.200V19h-3z"/></svg></a><a href="https://github.com/karimrabiee" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.200-4-2-6-2.500m12 4.500v-3.200a2.800 2.800 0 0 0-.8-2.200c2.700-.3 5.500-1.300 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.300 4.300 0 0 0-.1-3.200s-1-.3-3.300 1.300a11.400 11.400 0 0 0-6 0C6.700 3.500 5.700 3.800 5.700 3.800a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4.300 10.200c0 4.600 2.800 5.700 5.500 6a2.800 2.800 0 0 0-.8 2.200V21"/></svg></a><a href="https://www.credly.com/users/karim.rabie" aria-label="Credly badges" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5.500c0 4.500 3 7.500 7 9.500 4-2 7-5 7-9.500V6zM8.800 11.800l2.200 2.200 4.200-4.200"/></svg></a></div></div></div>
+<dialog id="lightbox" class="lightbox" aria-label="Diagram viewer">
+    <div class="lb-inner">
+      <div class="lb-bar">
+        <span class="lb-title" id="lb-title"></span>
+        <span class="lb-tools">
+          <button type="button" class="chip" data-zoom="out" aria-label="Zoom out">Zoom out</button>
+          <button type="button" class="chip" data-zoom="fit">Fit</button>
+          <button type="button" class="chip" data-zoom="in" aria-label="Zoom in">Zoom in</button>
+          <a class="chip lb-link" id="lb-open" href="#" target="_blank" rel="noopener">Open image</a>
+          <button type="button" class="chip lb-close" data-close>Close</button>
+        </span>
+      </div>
+      <div class="lb-stage" tabindex="0"><img id="lb-img" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" /></div>
+    </div>
+  </dialog>
+
+  <dialog id="palette" class="palette" aria-label="Quick search">
+    <div class="pal-inner">
+      <input id="pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" placeholder="Jump to a section, open a repo, download the CV" spellcheck="false" autocomplete="off" aria-label="Search sections, links and actions" />
+      <ul id="pal-list" role="listbox" aria-label="Results"></ul>
+      <p class="pal-foot"><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close</p>
+    </div>
+  </dialog>
+  
+
+  <button class="to-top" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

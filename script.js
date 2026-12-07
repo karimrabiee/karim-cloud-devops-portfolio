@@ -1,5 +1,5 @@
 /* Karim Rabie portfolio: small, dependency-free behaviour.
-   Theme, menu, diagram motion, counters, the deployment walkthrough, copy-to-clipboard. */
+   Every feature checks that its elements exist, so each page only runs what it uses. */
 
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
@@ -12,41 +12,89 @@ const motionOn = () => root.dataset.motion !== 'off';
 const ROOT = root.dataset.root || '';
 
 /* ---------- theme ---------- */
-const currentTheme = () => root.dataset.theme === 'light' ? 'light' : 'dark';
-const themeButton = $('.theme-toggle');
-function syncThemeUi() {
-  const dark = currentTheme() === 'dark';
-  themeButton?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0b0d12' : '#f4f8fc'; });
+const themeButtons = $$('.theme-btn');
+function syncTheme() {
+  const dark = root.dataset.theme === 'dark';
+  themeButtons.forEach((b) => {
+    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    const t = $('.theme-label', b); if (t) t.textContent = dark ? 'Dark' : 'Light';
+  });
+  $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0d0e12' : '#f4f6fb'; });
 }
-themeButton?.addEventListener('click', () => {
-  const next = currentTheme() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  store.set('theme', next);
-  syncThemeUi();
+function toggleTheme() {
+  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('theme', root.dataset.theme);
+  syncTheme();
+}
+themeButtons.forEach((b) => b.addEventListener('click', toggleTheme));
+syncTheme();
+const themeButton = { click: toggleTheme };
+
+/* ---------- follow prefers-reduced-motion live, unless the visitor chose a motion setting ---------- */
+const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
+reduceQuery.addEventListener?.('change', (e) => {
+  if (store.get('motion')) return;
+  root.dataset.motion = e.matches ? 'off' : 'on';
+  window.dispatchEvent(new Event('motionchange'));
 });
-syncThemeUi();
 
-/* ---------- header and menu ---------- */
-const header = $('.site-header');
-const nav = $('#site-nav');
-const menuButton = $('.menu-toggle');
-const onScroll = () => {
-  header?.classList.toggle('scrolled', window.scrollY > 8);
-};
-addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-function setMenu(open) {
-  nav.classList.toggle('open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+/* ---------- phone: "More" sheet ---------- */
+const sheet = $('#more-sheet');
+const moreBtn = $('.bn-more');
+if (sheet && moreBtn) {
+  const setSheet = (open) => {
+    sheet.classList.toggle('open', open);
+    moreBtn.setAttribute('aria-expanded', String(open));
+    if (open) $('a, button', sheet)?.focus(); else moreBtn.focus();
+  };
+  moreBtn.addEventListener('click', () => setSheet(!sheet.classList.contains('open')));
+  $('.sheet-bg', sheet)?.addEventListener('click', () => setSheet(false));
+  sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
+  $$('a, button', sheet).forEach((el) => el.addEventListener('click', () => { if (el.matches('a')) sheet.classList.remove('open'); else setSheet(false); }));
 }
-menuButton?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-$$('#site-nav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuButton.focus(); } });
-matchMedia('(min-width: 1101px)').addEventListener?.('change', (e) => { if (e.matches) setMenu(false); });
-$('.bn-more')?.addEventListener('click', (e) => { const open = !nav.classList.contains('open'); setMenu(open); e.currentTarget.setAttribute('aria-expanded', String(open)); });
+
+/* ---------- back to top ---------- */
+const toTop = $('.to-top');
+if (toTop) {
+  const onScroll = () => toTop.classList.toggle('show', window.scrollY > 700);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: motionOn() ? 'smooth' : 'auto' }));
+}
+
+/* ---------- segmented section tabs: sticky, highlight the section in view ---------- */
+$$('.seg[data-spy]').forEach((seg) => {
+  const links = $$('a[href^="#"]', seg);
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const mark = (id) => links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + id)));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) mark(e.target.id); });
+  }, { rootMargin: '-18% 0px -70% 0px' });
+  targets.forEach((t) => io.observe(t));
+  if (links[0]) links[0].setAttribute('aria-current', 'true');
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault(); t.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' });
+    history.replaceState(null, '', a.getAttribute('href')); mark(t.id);
+  }));
+});
+
+/* ---------- gentle prefetch so page changes feel instant ---------- */
+const prefetched = new Set();
+function prefetch(url) {
+  if (!url || prefetched.has(url) || /^(mailto:|tel:|#)/.test(url)) return;
+  const u = new URL(url, location.href);
+  if (u.origin !== location.origin || u.pathname === location.pathname || /\.(pdf|png|webp|svg|jpe?g)$/i.test(u.pathname)) return;
+  prefetched.add(url);
+  const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.href; document.head.append(l);
+}
+const nav = navigator.connection;
+if (!(nav && (nav.saveData || /2g/.test(nav.effectiveType || '')))) {
+  $$('.side nav a, .bottom-nav a').forEach((a) => {
+    a.addEventListener('pointerenter', () => prefetch(a.href), { passive: true });
+    a.addEventListener('touchstart', () => prefetch(a.href), { passive: true });
+  });
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => $$('.side nav a').slice(0, 4).forEach((a) => prefetch(a.href)));
+}
 
 /* ---------- diagrams: draw in once, run packets only while visible ---------- */
 const svgs = $$('svg.anim');
@@ -68,7 +116,7 @@ const svgObserver = new IntersectionObserver((entries) => {
 }, { threshold: 0.2 });
 svgs.forEach((svg) => svgObserver.observe(svg));
 
-/* motion switch (also respects prefers-reduced-motion through theme-init.js) */
+/* ---------- motion switch (also respects prefers-reduced-motion through theme-init.js) ---------- */
 const motionButton = $('.motion-toggle');
 const motionLabel = $('.motion-label');
 function syncMotionUi() {
@@ -77,17 +125,17 @@ function syncMotionUi() {
   if (motionLabel) motionLabel.textContent = off ? 'Play motion' : 'Pause motion';
   svgs.forEach(syncSvg);
 }
+addEventListener('motionchange', () => { syncMotionUi(); pipeline.sync(); });
 motionButton?.addEventListener('click', () => {
   root.dataset.motion = motionOn() ? 'off' : 'on';
   store.set('motion', root.dataset.motion);
-  syncMotionUi();
-  pipeline.sync();
+  syncMotionUi(); pipeline.sync();
 });
 syncMotionUi();
 
 /* highlight layers on the Nimbus diagram */
 $$('figure[data-layers]').forEach((fig) => {
-  const buttons = $$('.chip-btn', fig);
+  const buttons = $$('.chip', fig);
   buttons.forEach((btn) => btn.addEventListener('click', () => {
     fig.dataset.focus = btn.dataset.focus;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
@@ -114,31 +162,23 @@ if (typed) {
   new MutationObserver(restart).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
 }
 
-/* ---------- gentle reveal for section heads ---------- */
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
-}, { threshold: 0.15 });
-$$('.reveal').forEach((el) => revealObserver.observe(el));
-
-/* ---------- counters in the evidence list ---------- */
+/* ---------- counters ---------- */
 function countUp(el) {
-  const target = Number(el.dataset.count);
-  if (!motionOn() || target === 0) { el.textContent = String(target); return; }
-  const duration = 1100;
-  let start;
-  el.textContent = '0';
+  const target = Number(el.dataset.count); const suffix = el.dataset.suffix || '';
+  if (!motionOn() || target === 0) { el.textContent = target + suffix; return; }
+  const duration = 1000; let start; el.textContent = '0' + suffix;
   requestAnimationFrame(function frame(now) {
     start ??= now;
     const p = Math.min((now - start) / duration, 1);
-    el.textContent = String(Math.round(target * (1 - (1 - p) ** 3)));
+    el.textContent = Math.round(target * (1 - (1 - p) ** 3)) + suffix;
     if (p < 1) requestAnimationFrame(frame);
   });
 }
-const ledger = $('.ledger') || $('.stats');
-if (ledger) {
+const counterRoot = $('.ledger') || $('.stats');
+if (counterRoot) {
   new IntersectionObserver((entries, obs) => {
-    entries.forEach((e) => { if (e.isIntersecting) { $$('[data-count]', ledger).forEach(countUp); obs.disconnect(); } });
-  }, { threshold: 0.3 }).observe(ledger);
+    entries.forEach((e) => { if (e.isIntersecting) { $$('[data-count]', counterRoot).forEach(countUp); obs.disconnect(); } });
+  }, { threshold: 0.3 }).observe(counterRoot);
 }
 
 /* ---------- deployment walkthrough ---------- */
@@ -166,11 +206,11 @@ const pipeline = (() => {
   };
   const say = (text) => { readout.textContent = text; };
   const showFinished = () => {
-    paint(steps.length); list.style.setProperty('--p', '1'); list.dataset.running = 'false'; list.setAttribute('aria-busy', 'false'); say(finalNote); if (replayBtn) { replayBtn.disabled = false; replayBtn.textContent = 'Replay'; replayBtn.setAttribute('aria-label', 'Replay deployment walkthrough'); } finished = true; running = false;
+    paint(steps.length); list.style.setProperty('--p', '1'); list.dataset.running = 'false'; say(finalNote); finished = true; running = false;
   };
-  function stop() { clearTimeout(timer); running = false; list.dataset.running = 'false'; list.setAttribute('aria-busy', 'false'); if (replayBtn) { replayBtn.disabled = false; replayBtn.textContent = 'Replay'; replayBtn.setAttribute('aria-label', 'Replay deployment walkthrough'); } }
+  function stop() { clearTimeout(timer); running = false; list.dataset.running = 'false'; }
   function run(loop) {
-    stop(); finished = false; running = true; list.dataset.running = 'true'; list.setAttribute('aria-busy', 'true'); if (replayBtn) { replayBtn.disabled = true; replayBtn.textContent = 'Running…'; replayBtn.setAttribute('aria-label', 'Deployment walkthrough running'); }
+    stop(); finished = false; running = true; list.dataset.running = 'true';
     let i = 0;
     const tick = () => {
       if (i >= steps.length) {
@@ -265,11 +305,11 @@ if (lightbox) {
     const k = img.clientWidth / before.w;
     stage.scrollTo(before.x * k - stage.clientWidth / 2, before.y * k - stage.clientHeight / 2);
   };
-  $$('.img-open').forEach((btn) => btn.addEventListener('click', () => {
+  $$('.img-open, [data-lightbox]').forEach((btn) => btn.addEventListener('click', () => {
     opener = btn;
     titleEl.textContent = btn.dataset.title;
     openLink.href = btn.dataset.full;
-    img.alt = $('img', btn).alt;
+    img.alt = btn.dataset.alt || $('img', btn)?.alt || '';
     img.onload = fit;
     img.src = btn.dataset.full;
     lightbox.showModal();
@@ -311,17 +351,19 @@ if (palette) {
   const go = (path) => { location.href = ROOT + path; };
   const ext = (url) => () => window.open(url, '_blank', 'noopener');
   const commands = [
-      ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Notes', '#notes'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
+    ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Blog', 'blog/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
       .map(([label, path]) => ({ group: 'Page', label, run: () => go(path) })),
     { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('portfolio/#project-nimbus') },
     { group: 'Project', label: 'Image processing pipeline: diagrams', run: () => go('portfolio/#project-pipeline') },
-    { group: 'Section', label: 'Skills', run: () => go('resume/#skills') },
-    { group: 'Section', label: 'Certifications', run: () => go('resume/#credentials') },
+    { group: 'Section', label: 'Skills and tools', run: () => go('resume/#tools') },
+    { group: 'Section', label: 'Certifications', run: () => go('resume/#education') },
     { group: 'Section', label: 'How my deployments work', run: () => go('infrastructure/#workflow') },
+    { group: 'Post', label: 'Console first, then Terraform', run: () => go('blog/console-before-terraform/') },
+    { group: 'Post', label: 'GitHub Actions to AWS without access keys', run: () => go('blog/github-actions-oidc-aws/') },
     { group: 'Action', label: 'Download CV (PDF)', run: () => { const a = document.createElement('a'); a.href = CV; a.download = ''; document.body.append(a); a.click(); a.remove(); toast('Downloading the CV'); } },
     { group: 'Action', label: 'Copy email address', run: copyEmail },
-    { group: 'Action', label: 'Switch color theme', run: () => themeButton?.click() },
-    { group: 'Action', label: 'Pause or play motion', run: () => motionButton?.click() },
+    { group: 'Action', label: 'Switch color theme', run: () => toggleTheme() },
+    { group: 'Action', label: 'Pause or play motion', run: () => (motionButton ? motionButton.click() : toast('Motion controls are on the About and Infrastructure pages')) },
     { group: 'Repository', label: 'Nimbus Store (3-tier AWS app)', run: ext('https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture') },
     { group: 'Repository', label: 'Secure image processing pipeline', run: ext('https://github.com/karimrabiee/global-secure-image-processing-pipeline') },
     { group: 'Repository', label: 'Secure enterprise network (CCNA)', run: ext('https://github.com/karimrabiee/Secure-Enterprise-Network-CCNA') },
@@ -361,7 +403,7 @@ if (palette) {
     else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
   });
   palette.addEventListener('click', (e) => { if (e.target === palette) palette.close(); });
-  $('.search-btn')?.addEventListener('click', openPalette);
+  $$('.search-btn').forEach((b) => b.addEventListener('click', openPalette));
   addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.open ? palette.close() : openPalette(); }
   });
@@ -375,12 +417,12 @@ if (termOut) {
   const history_ = [];
   let hIndex = 0;
   const outputs = {
-    help: ['Commands: help, whoami, projects, skills, certs, experience, contact, cv, ls, neofetch, date, theme, clear'],
-    whoami: ['Karim Rabie Eladl, junior DevOps engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Open to junior DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, hybrid or remote. Open to relocation.'],
+    help: ['Commands: help, whoami, projects, blog, skills, certs, experience, contact, cv, ls, neofetch, date, theme, clear'],
+    whoami: ['Karim Rabie Eladl, junior DevOps engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Available for work and projects. Looking for junior DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, hybrid or remote. Open to relocation.'],
     projects: [
       'Nimbus Store: secure Multi-AZ 3-tier web app on AWS (Terraform, GitHub Actions, OIDC)',
       '  https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture',
-      'Global secure image processing pipeline (Lambda, S3, SQS, DynamoDB, CloudFront)',
+      'Secure image processing pipeline (Lambda, S3, SQS, DynamoDB, CloudFront)',
       '  https://github.com/karimrabiee/global-secure-image-processing-pipeline',
       'Secure enterprise network, CCNA lab (VLANs, OSPF, ACLs, NAT)',
       '  https://github.com/karimrabiee/Secure-Enterprise-Network-CCNA',
@@ -391,7 +433,8 @@ if (termOut) {
     certs: ['AWS Certified Solutions Architect – Associate (SAA-C03), Sep 2026 to Sep 2029', '  https://www.credly.com/earner/earned/badge/1cdb1e21-054e-4958-8b5a-5cb115b66817', 'HashiCorp Certified: Terraform Associate (004), Sep 2026 to Sep 2028', '  https://www.credly.com/earner/earned/badge/8a81ca74-819c-4c95-953c-4701a9d97988'],
     experience: ['Freelance web developer and website operations, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) WordPress sites for clients in Riyadh and Jeddah: DNS, SSL renewal, backups and rollback.', 'No full-time DevOps role yet. The cloud projects are independent work.'],
     contact: ['Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/karim-rabiee/', 'GitHub: https://github.com/karimrabiee'],
-    ls: ['projects/  certs/  courses/  resume.pdf  README.md', 'Try: projects, certs, experience, neofetch'],
+    blog: ['Console first, then Terraform', 'GitHub Actions to AWS without access keys', 'A WAF block count is not a measure of accuracy', 'Dev is single-AZ, prod is Multi-AZ', 'A serverless image pipeline', 'Read them at ' + new URL(ROOT + 'blog/', location.href).href],
+    ls: ['projects/  certs/  courses/  blog/  resume.pdf  README.md', 'Try: projects, blog, certs, experience, neofetch'],
     date: [new Date().toString()],
     neofetch: [
       '        .--.          karim@cloud',
@@ -451,11 +494,11 @@ if (pfFilters) {
     $$('.pf-card').forEach((card) => { card.hidden = key !== 'all' && card.dataset.cat !== key; });
     const showCases = key === 'all' || key === 'projects';
     $$('.project[data-cat]').forEach((p) => { p.hidden = !showCases; });
-    const cases = $('#projects'); if (cases) cases.hidden = !showCases;
+    $$('.cases-only').forEach((el) => { el.hidden = !showCases; });
     if (!fromHash) history.replaceState(null, '', key === 'all' ? location.pathname : '#' + key);
   };
   chips.forEach((chip) => chip.addEventListener('click', () => apply(chip.dataset.pf)));
-  const fromHash = () => { const h = location.hash.slice(1); if (['projects', 'certifications', 'courses'].includes(h)) { apply(h, true); $('#index')?.scrollIntoView({ behavior: 'auto' }); } };
+  const fromHash = () => { const h = location.hash.slice(1); if (['projects', 'certifications', 'badges', 'courses'].includes(h)) { apply(h, true); $('#index')?.scrollIntoView({ behavior: 'auto' }); } };
   fromHash(); addEventListener('hashchange', fromHash);
 }
 
@@ -469,47 +512,12 @@ if (eduFilter) {
   }));
 }
 
-/* ---------- journey timeline ---------- */
-const timeline = $('#timeline-list');
-if (timeline) {
-  const items = $$('.tl-item', timeline);
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }), { threshold: 0.2 });
-  items.forEach((i) => io.observe(i));
-  const update = () => {
-    const r = timeline.getBoundingClientRect();
-    const p = (innerHeight * 0.6 - r.top) / r.height;
-    timeline.style.setProperty('--tl', String(motionOn() ? Math.min(1, Math.max(0, p)) : 1));
-  };
-  addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
-  /* year and type filters with a live count */
-  let year = 'all', type = 'all';
-  const count = $('#tl-count');
-  const refilter = () => {
-    let n = 0;
-    $$('.tl-group', timeline).forEach((g) => {
-      let any = false;
-      $$('.tl-item', g).forEach((it) => {
-        const show = (year === 'all' || g.dataset.year === year) && (type === 'all' || it.dataset.type === type);
-        it.hidden = !show; if (show) { any = true; n += 1; it.classList.add('visible'); }
-      });
-      g.hidden = !any;
-    });
-    if (count) count.textContent = String(n);
-    update();
-  };
-  $$('[data-year]').forEach((b) => b.tagName === 'BUTTON' && b.addEventListener('click', () => {
-    year = b.dataset.year; $$('button[data-year]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); refilter();
-  }));
-  $$('button[data-type]').forEach((b) => b.addEventListener('click', () => {
-    type = b.dataset.type; $$('button[data-type]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); refilter();
-  }));
-}
 
 /* ---------- interactive topology on the infrastructure page ---------- */
 const topo = $('.site-svg');
 if (topo) {
   const info = $('#topo-info');
-  const nodes = $$('.n[data-id]', topo);
+  const nodes = $$('[data-id]', topo);
   let selected = null;
   const clear = () => {
     selected = null; topo.classList.remove('tracing');
@@ -566,4 +574,34 @@ if (swatches.length) {
   new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 }
 
-$('#year')&&($('#year').textContent = String(new Date().getFullYear()));
+
+/* ---------- copy link buttons ---------- */
+$$('[data-copy-url]').forEach((b) => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href.split('#')[0]); toast('Copied the page URL'); } catch { toast('Copy this address: ' + location.href); }
+}));
+
+/* ---------- blog: search, category filter, counts ---------- */
+const blogList = $('#post-list');
+if (blogList) {
+  const posts = $$('.post', blogList);
+  const input = $('#blog-search');
+  const chips = $$('[data-cat]', $('.blog-cats') || document);
+  const none = $('#no-posts');
+  const count = $('#post-count');
+  let cat = 'all';
+  const run = () => {
+    const q = (input?.value || '').trim().toLowerCase();
+    let n = 0;
+    posts.forEach((p) => {
+      const show = (cat === 'all' || p.dataset.cats.split('|').includes(cat)) && (!q || p.dataset.text.includes(q));
+      p.hidden = !show; if (show) n += 1;
+    });
+    if (none) none.hidden = n !== 0;
+    if (count) count.textContent = String(n);
+  };
+  input?.addEventListener('input', run);
+  chips.forEach((c) => c.addEventListener('click', () => { cat = c.dataset.cat; chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c))); run(); }));
+}
+
+/* ---------- year in the footer ---------- */
+if ($('#year')) $('#year').textContent = String(new Date().getFullYear());
