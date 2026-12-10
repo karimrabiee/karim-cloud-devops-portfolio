@@ -36,6 +36,7 @@ for (const route of routes) {
   if (/fonts\.(googleapis|gstatic)\.com/.test(html)) fail(`${where}: external font host found`);
   if (/\sstyle="/.test(html)) fail(`${where}: inline style attribute (blocked by the CSP)`);
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) fail(`${where}: must have exactly one <h1>`);
+  if (/<ol[^>]*>\s*<(?!li\b)/.test(html)) fail(`${where}: ordered lists must contain li elements only`);
   if (!/<title>[^<]{10,}<\/title>/.test(html) || !/<meta name="description" content="[^"]{50,}"/.test(html)) fail(`${where}: weak title or description`);
   if ((html.match(/aria-current="page"/g) || []).length < 2) fail(`${where}: navigation has no aria-current="page"`);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -43,6 +44,7 @@ for (const route of routes) {
   if (dup.length) fail(`${where}: duplicate ids: ${[...new Set(dup)].join(', ')}`);
   [...html.matchAll(/<img\b[^>]*>/g)].forEach((m) => { if (!/\salt="/.test(m[0])) fail(`${where}: img without alt`); });
   [...html.matchAll(/(?:href|src|data-full)="([^"#?]+)"/g)].map((m) => m[1]).filter((u) => !/^(https?:|mailto:|data:|\/\/)/.test(u)).forEach((u) => {
+    if (u.startsWith('/')) fail(`${where}: absolute local asset path breaks subpath hosting: ${u}`);
     const t = u.startsWith('/') ? dist + u.slice(1) : join(dirname(file), u);
     if (!existsSync(t)) fail(`${where}: broken local reference ${u}`);
   });

@@ -42,15 +42,26 @@ reduceQuery.addEventListener?.('change', (e) => {
 const sheet = $('#more-sheet');
 const moreBtn = $('.bn-more');
 if (sheet && moreBtn) {
+  const focusables = () => $$('a, button', sheet).filter((el) => !el.disabled);
   const setSheet = (open) => {
     sheet.classList.toggle('open', open);
+    document.body.classList.toggle('modal-open', open);
     moreBtn.setAttribute('aria-expanded', String(open));
-    if (open) $('a, button', sheet)?.focus(); else moreBtn.focus();
+    if (open) { focusables()[0]?.focus(); } else { moreBtn.focus(); }
   };
+  moreBtn.setAttribute('aria-controls', 'more-sheet');
+  moreBtn.setAttribute('aria-expanded', 'false');
   moreBtn.addEventListener('click', () => setSheet(!sheet.classList.contains('open')));
   $('.sheet-bg', sheet)?.addEventListener('click', () => setSheet(false));
-  sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSheet(false); });
-  $$('a, button', sheet).forEach((el) => el.addEventListener('click', () => { if (el.matches('a')) sheet.classList.remove('open'); else setSheet(false); }));
+  sheet.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); setSheet(false); return; }
+    if (e.key !== 'Tab') return;
+    const items = focusables(); if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $$('a, button', sheet).forEach((el) => el.addEventListener('click', () => { if (el.matches('a')) setSheet(false); else setSheet(false); }));
 }
 
 /* ---------- back to top ---------- */
@@ -394,8 +405,10 @@ if (palette) {
     input.setAttribute('aria-activedescendant', 'pal-' + active);
     document.getElementById('pal-' + active)?.scrollIntoView({ block: 'nearest' });
   };
+  let paletteOpener = null;
   function choose(i) { const c = shown[i]; if (!c) return; palette.close(); setTimeout(c.run, 30); }
-  const openPalette = () => { if (palette.open) return; input.value = ''; active = 0; render(); palette.showModal(); input.focus(); };
+  const openPalette = (event) => { if (palette.open) return; paletteOpener = event?.currentTarget || document.activeElement; input.value = ''; active = 0; render(); palette.showModal(); input.focus(); };
+  palette.addEventListener('close', () => { paletteOpener?.setAttribute('aria-expanded', 'false'); paletteOpener?.focus(); paletteOpener = null; });
   input.addEventListener('input', () => { active = 0; render(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % Math.max(shown.length, 1); mark(); }
@@ -403,7 +416,7 @@ if (palette) {
     else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
   });
   palette.addEventListener('click', (e) => { if (e.target === palette) palette.close(); });
-  $$('.search-btn').forEach((b) => b.addEventListener('click', openPalette));
+  $$('.search-btn').forEach((b) => { b.setAttribute('aria-controls', 'palette'); b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', (e) => { b.setAttribute('aria-expanded', 'true'); openPalette(e); }); });
   addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette.open ? palette.close() : openPalette(); }
   });

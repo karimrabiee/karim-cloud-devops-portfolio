@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://karim-cloud-devops-portfolio.pages.dev/sitemap.xml
+Sitemap: https://karimrabiee.github.io/karim-cloud-devops-portfolio/sitemap.xml

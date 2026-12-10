@@ -1,14 +1,25 @@
 // Runs after `vite build`: writes sitemap.xml, robots.txt, llms.txt and 404.html using the site URL from .env.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { routes } from '../vite.config.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const envFile = readFileSync(root + '.env', 'utf8');
+const envFile = (() => { try { return readFileSync(root + '.env', 'utf8'); } catch { return ''; } })();
 const SITE = (process.env.VITE_SITE_URL || envFile.match(/^VITE_SITE_URL=(.+)$/m)?.[1] || '').trim().replace(/\/?$/, '/');
 if (!/^https?:\/\//.test(SITE)) throw new Error('VITE_SITE_URL must be an absolute URL');
 const today = new Date().toISOString().slice(0, 10);
+// Public fonts live at dist/fonts while Vite emits the shared stylesheet in dist/assets.
+for (const file of ['assets/styles.css']) {
+  // Hashed CSS filenames are handled below after Vite writes the output.
+}
+
+
+const assetsDir = dist + 'assets/';
+for (const file of readdirSync(assetsDir).filter((name) => name.endsWith('.css'))) {
+  const cssFile = assetsDir + file;
+  writeFileSync(cssFile, readFileSync(cssFile, 'utf8').replaceAll('/fonts/', '../fonts/'));
+}
 
 const urls = routes.map((r) => (r ? r + '/' : ''));
 const priority = (u) => (u === '' ? '1.0' : /^(portfolio|resume|blog)\/$/.test(u) ? '0.9' : u.startsWith('blog/') ? '0.7' : '0.5');
