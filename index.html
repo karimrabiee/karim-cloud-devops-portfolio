@@ -37,6 +37,7 @@
   <link rel="preload" href="/fonts/Mono-Bold.woff" as="font" type="font/woff" crossorigin />
   <script src="theme-init.js"></script>
   <script type="module" src="/script.js"></script>
+  <!-- hero3d:boot --><script type="module" src="/hero3d/boot.js"></script><!-- /hero3d:boot -->
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {"@context":"https://schema.org","@graph":[
@@ -88,7 +89,15 @@
         </div>
       </aside>
       <main id="main" class="main">
-        <header class="page-head"><h1>About Me<span class="dot">.</span></h1><span class="bar"></span></header>
+        <div class="intro">
+          <div class="intro-copy">
+            <header class="page-head"><h1>About Me<span class="dot">.</span></h1><span class="bar"></span></header>
+            <p class="lead">I build secure AWS infrastructure as code and deliver it through guarded CI/CD pipelines.</p>
+            <ul class="proof" aria-label="Credentials and results"><li>AWS Solutions Architect Associate</li><li>Terraform Associate</li><li>Nimbus Store: 8 Terraform modules, 2 AZs</li><li>6 live client sites since 2022</li></ul>
+            <div class="btn-row intro-cta"><a class="btn btn-primary" href="portfolio/#project-nimbus">Read the Nimbus case study</a><a class="btn" href="contact/">Write to me</a></div>
+          </div>
+          <!-- hero3d:slot --><figure class="h3d" data-hero3d><div class="h3d-stage" role="img" aria-label="Eight glass layers stacked in a column, one for each Terraform module of Nimbus Store, with blue light passing up through them"></div><figcaption class="h3d-cap"><button class="h3d-apply" type="button" hidden>Run apply</button><span class="h3d-hint">Drag to rotate</span><span class="h3d-live sr-only" aria-live="polite"></span></figcaption></figure><!-- /hero3d:slot -->
+        </div>
         <div class="about-grid"><dl class="profile-list"><dt class="label">Role</dt><dd>Junior DevOps · Cloud</dd><dt class="label">Location</dt><dd>Mansoura, EG</dd><dt class="label">Experience</dt><dd>Web since 2022, cloud since 2026</dd></dl><div class="about-text">
           <p>Junior DevOps and Cloud Engineer based in Mansoura, Egypt, building secure AWS infrastructure as code and delivering it through guarded CI/CD pipelines. I hold the AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate certifications.</p>
           <p>My main project, Nimbus Store, is a two-Availability-Zone, three-tier web application on AWS. I built it by hand in the Console first, then rebuilt it as eight reusable Terraform modules and deployed a dev environment through GitHub Actions with IAM OIDC, so no long-lived access keys are stored. A second project is an event-driven image pipeline with presigned uploads, SQS with a dead-letter queue, Lambda, DynamoDB and CloudFront.</p>

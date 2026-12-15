@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "ogl": "^1.0.11"
   }
 }

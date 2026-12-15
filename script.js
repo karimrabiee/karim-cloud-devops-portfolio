@@ -21,10 +21,17 @@ function syncTheme() {
   });
   $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0d0e12' : '#f4f6fb'; });
 }
-function toggleTheme() {
+function applyTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
   store.set('theme', root.dataset.theme);
   syncTheme();
+}
+/* the whole page crossfades between themes (240ms) where view transitions exist and motion is on */
+function toggleTheme() {
+  if (!document.startViewTransition || !motionOn()) { applyTheme(); return; }
+  root.classList.add('vt-theme');
+  const vt = document.startViewTransition(applyTheme);
+  vt.finished.finally(() => root.classList.remove('vt-theme'));
 }
 themeButtons.forEach((b) => b.addEventListener('click', toggleTheme));
 syncTheme();
@@ -200,6 +207,15 @@ const pipeline = (() => {
   const finalNote = 'All seven steps passed. In my dev environment: 2 of 2 targets healthy across two zones.';
   let timer = 0, running = false, visible = false, finished = false;
 
+  const measure = () => {
+    const first = $('.dot-n', steps[0]); const last = $('.dot-n', steps[steps.length - 1]);
+    if (!first || !last) return;
+    const a = first.getBoundingClientRect(); const b = last.getBoundingClientRect();
+    list.style.setProperty('--track-x', Math.round(b.left + b.width / 2 - a.left - a.width / 2) + 'px');
+    list.style.setProperty('--track-y', Math.round(b.top + b.height / 2 - a.top - a.height / 2) + 'px');
+  };
+  measure();
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(list);
   const paint = (index) => {
     steps.forEach((s, i) => { s.dataset.state = i < index ? 'done' : i === index ? 'active' : 'pending'; });
     list.style.setProperty('--p', String(Math.min(Math.max(index, 0), steps.length - 1) / (steps.length - 1)));
@@ -363,6 +379,7 @@ if (palette) {
     { group: 'Action', label: 'Download CV (PDF)', run: () => { const a = document.createElement('a'); a.href = CV; a.download = ''; document.body.append(a); a.click(); a.remove(); toast('Downloading the CV'); } },
     { group: 'Action', label: 'Copy email address', run: copyEmail },
     { group: 'Action', label: 'Switch color theme', run: () => toggleTheme() },
+    ...($('.intro') ? [{ group: 'Action', label: 'Run terraform apply on the hero', run: applyHero }] : []),
     { group: 'Action', label: 'Pause or play motion', run: () => (motionButton ? motionButton.click() : toast('Motion controls are on the About and Infrastructure pages')) },
     { group: 'Repository', label: 'Nimbus Store (3-tier AWS app)', run: ext('https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture') },
     { group: 'Repository', label: 'Secure image processing pipeline', run: ext('https://github.com/karimrabiee/global-secure-image-processing-pipeline') },
@@ -605,3 +622,84 @@ if (blogList) {
 
 /* ---------- year in the footer ---------- */
 if ($('#year')) $('#year').textContent = String(new Date().getFullYear());
+
+/* ========== v4 motion system ========== */
+
+/* segmented control: one pill (decorative) slides to the active item */
+$$('.seg').forEach((seg) => {
+  const items = $$(':scope > a, :scope > button', seg);
+  if (!items.length) return;
+  const pill = document.createElement('span');
+  pill.className = 'seg-pill'; pill.setAttribute('aria-hidden', 'true');
+  seg.prepend(pill); seg.classList.add('has-pill');
+  const place = () => {
+    const on = items.find((el) => el.getAttribute('aria-current') === 'true' || el.getAttribute('aria-pressed') === 'true');
+    if (!on) { pill.style.opacity = '0'; return; }
+    pill.style.width = on.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+    pill.style.opacity = '1';
+  };
+  place();
+  requestAnimationFrame(() => requestAnimationFrame(() => pill.classList.add('ready')));
+  new MutationObserver(place).observe(seg, { subtree: true, attributes: true, attributeFilter: ['aria-current', 'aria-pressed'] });
+  if (window.ResizeObserver) new ResizeObserver(place).observe(seg);
+});
+
+/* scroll reveal: section titles and list items rise in once; anything already in view shows at once */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const groups = [...$$('.main .sec-title').map((el) => [el]), ...['.stats', '.areas', '.badges', '.writing-list'].flatMap((sel) => $$('.main ' + sel).map((ul) => [...ul.children]))];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+  const fold = innerHeight * 0.9;
+  groups.forEach((items) => items.forEach((el, i) => {
+    if (el.getBoundingClientRect().top < fold) return;
+    el.style.setProperty('--i', String(Math.min(i, 6)));
+    el.classList.add('rv');
+    io.observe(el);
+  }));
+})();
+
+/* credential badges tilt toward a fine pointer (at most 8 degrees) */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  $$('.badges li').forEach((li) => {
+    const img = $('img', li); if (!img) return;
+    li.addEventListener('pointermove', (e) => {
+      if (!motionOn()) return;
+      const r = li.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5; const y = (e.clientY - r.top) / r.height - 0.5;
+      img.classList.add('is-tilting');
+      img.style.setProperty('--ry', (x * 16).toFixed(2) + 'deg');
+      img.style.setProperty('--rx', (-y * 16).toFixed(2) + 'deg');
+    });
+    li.addEventListener('pointerleave', () => {
+      img.classList.remove('is-tilting');
+      img.style.setProperty('--rx', '0deg'); img.style.setProperty('--ry', '0deg');
+    });
+  });
+}
+
+/* no page transition when motion is off (the CSS also turns them off for reduced motion) */
+addEventListener('pageswap', (e) => { if (!motionOn()) e.viewTransition?.skipTransition(); });
+
+/* Ctrl+K "Run terraform apply on the hero": back to the top, then tell the 3D stack to apply */
+function applyHero() {
+  const fire = () => document.dispatchEvent(new CustomEvent('hero3d:apply', { bubbles: true }));
+  if (window.scrollY < 4 || !motionOn()) { window.scrollTo(0, 0); fire(); return; }
+  let done = false;
+  const once = () => { if (done) return; done = true; removeEventListener('scrollend', once); fire(); };
+  addEventListener('scrollend', once);
+  setTimeout(once, 900);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* a quiet hello for the curious, once per session */
+(() => {
+  try { if (sessionStorage.getItem('hello')) return; sessionStorage.setItem('hello', '1'); } catch { /* storage can be blocked */ }
+  const sha = $('.foot .build a')?.textContent.trim();
+  console.log(
+    "%cHi, I'm Karim.%c This site is static: no server, database, cookies, tracking or third-party requests." + (sha ? ' Built from ' + sha + '.' : '') + ' Source: github.com/karimrabiee/karim-cloud-devops-portfolio · try /terminal/',
+    'color:#1a40d8;font-weight:700', 'color:inherit',
+  );
+})();
