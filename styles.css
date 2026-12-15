@@ -198,7 +198,8 @@ code { font: 400 .88em var(--font-mono); padding: .1em .4em; border-radius: 6px;
 .chip:hover { border-color: var(--blue); }
 .chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--blue-ink); }
 .chip .count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); font-size: .68rem; }
-.chip[aria-pressed="true"] .count { background: rgba(255, 255, 255, .25); }
+.chip[aria-pressed="true"] .count { background: rgba(0, 0, 0, .28); }
+:root[data-theme="dark"] .chip[aria-pressed="true"] .count { background: rgba(255, 255, 255, .4); }
 .tag-list { display: flex; flex-wrap: wrap; gap: .45rem; }
 .tag-list li { padding: .32rem .7rem; border-radius: 7px; background: var(--tint); font: 400 .78rem var(--font-mono); color: var(--text); }
 
@@ -240,6 +241,7 @@ a.stat:hover .num { color: var(--blue); }
 .writing-list a:hover { color: var(--blue); }
 
 .cta-line { margin-top: 3rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+.writing-list + .cta-line { margin-top: 1.4rem; padding-top: 0; border-top: 0; }
 
 /* ---------- cards: portfolio and blog ---------- */
 .pf-filters { margin-bottom: 1.6rem; }
@@ -511,7 +513,7 @@ html.js .anim.is-in .n, html.js .anim.is-in .rn, html.js .anim.is-in .grp, html.
 /* the animated scene on the About page */
 .scene { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, #eaf0ff 0%, var(--card-2) 70%); padding: 1.6rem; isolation: isolate; }
 :root[data-theme="dark"] .scene { background: linear-gradient(180deg, #151c36 0%, var(--card-2) 70%); }
-.scene-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.8rem; align-items: center; position: relative; z-index: 1; }
+.scene-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.8rem; align-items: center; position: relative; z-index: 1; }
 .scene h3 { font-size: 22px; font-weight: 500; margin-bottom: .7rem; }
 .scene p { color: var(--muted); font-size: .95rem; }
 .typed { font: 400 .85rem var(--font-mono); color: var(--muted); min-height: 1.6em; margin: 1rem 0 0; max-width: none; }
@@ -614,7 +616,7 @@ html:not([data-motion="off"]) { scroll-behavior: smooth; }
   .layout { grid-template-columns: 1fr; }
   .side { display: none; }
   .main { padding: 36px 32px 30px; }
-  .scene-grid { grid-template-columns: 1fr; }
+  .scene-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 991px) {
   .page { width: min(1110px, 100% - 1.5rem); padding-top: 12px; }
@@ -779,3 +781,4 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
 .pf-thumb.badge-thumb { aspect-ratio: auto; height: 210px; padding: 1.2rem; }
 .pf-thumb.badge-thumb img { height: auto; width: auto; max-height: 170px; max-width: 70%; border-radius: 0; background: none; box-shadow: none; align-self: center; }
 .pf-thumb.badge-thumb img.round { border-radius: 14px; background: #fff; }
+.pf-body p { overflow-wrap: anywhere; }
