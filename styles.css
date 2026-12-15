@@ -249,8 +249,9 @@ a.stat:hover .num { color: var(--blue); }
 .pf-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 14px; position: relative; transition: border-color var(--d-1), transform var(--d-2) var(--ease-out); }
 .pf-card:hover { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); transform: translateY(-2px); }
 .pf-card[hidden] { display: none; }
-.pf-thumb { background: var(--tint); aspect-ratio: 16 / 9; display: grid; place-items: center; padding: 1.4rem 1.4rem 0; overflow: hidden; }
-.pf-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px 8px 0 0; background: #fff; box-shadow: 0 8px 28px rgba(23, 26, 43, .14); align-self: end; }
+.pf-thumb { background: var(--tint); aspect-ratio: 16 / 9; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 1.4rem 1.4rem 0; overflow: hidden; }
+/* height fills the reserved 16:9 area and width follows the width/height attributes, so the box is the same before and after the image loads (CLS 0) */
+.pf-thumb img { height: 100%; width: auto; max-width: 100%; object-fit: cover; object-position: top center; border-radius: 8px 8px 0 0; background: #fff; box-shadow: 0 8px 28px rgba(23, 26, 43, .14); align-self: end; }
 .pf-art { align-self: stretch; width: 100%; display: grid; place-items: center; text-align: center; font: 700 1.5rem/1.2 var(--font-head); color: var(--blue); padding-bottom: 1.4rem; letter-spacing: -.01em; }
 .pf-art small { display: block; margin-top: .4rem; font: 700 .72rem var(--font-mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
 .pf-body { padding: 1.5rem 1.6rem 1.6rem; display: flex; flex-direction: column; gap: .65rem; flex: 1; }
@@ -680,7 +681,7 @@ html:not([data-motion="off"]) { scroll-behavior: smooth; }
 }
 @media (max-width: 480px) { .page-head h1 { font-size: 2.3rem; } .profile-list { gap: .3rem .75rem; } .profile-list dd { font-size: .9rem; } }
 @media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-bg { transition: none; } }
-@media print { .top .actions, .side, .bottom-nav, .bg-art, .to-top { display: none !important; } body { background: #fff; } .main { box-shadow: none; padding: 0; } }
+@media print { .top .actions, .side, .bottom-nav, .bg-art, .to-top, .h3d { display: none !important; } .rv, html.js[data-motion] .rv { opacity: 1 !important; transform: none !important; transition: none !important; } body { background: #fff; } .main { box-shadow: none; padding: 0; } }
 
 /* motion taken from the reference system: signalFadeIn, live ripple, client marquee */
 @keyframes signalFadeIn { from { opacity: 0; } to { opacity: 1; } }
@@ -777,7 +778,7 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
 .badges .text-link { margin-top: .2rem; }
 @media (max-width: 768px) { .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pf-thumb.badge-thumb { aspect-ratio: auto; height: 210px; padding: 1.2rem; }
-.pf-thumb.badge-thumb img { height: auto; width: auto; max-height: 170px; max-width: 70%; border-radius: 0; background: none; box-shadow: none; align-self: center; }
+.pf-thumb.badge-thumb img { width: 140px; height: auto; max-height: 170px; max-width: 70%; object-fit: contain; border-radius: 0; background: none; box-shadow: none; align-self: center; }
 .pf-thumb.badge-thumb img.round { border-radius: 14px; background: #fff; }
 .pf-body p { overflow-wrap: anywhere; }
 
@@ -788,20 +789,24 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
 .intro .bar { margin-bottom: 1.3rem; }
 .intro .lead { max-width: 34em; margin: 0 0 1.15rem; }
 .proof { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
-.proof li { display: inline-flex; align-items: center; gap: .5rem; padding: .36rem .66rem; border-radius: 7px; background: var(--tint); font: 400 .72rem/1.35 var(--font-mono); color: var(--text); }
+.proof li { display: inline-flex; align-items: center; gap: .5rem; padding: .36rem .66rem; border-radius: 7px; background: var(--tint); font: 400 .78rem/1.35 var(--font-mono); color: var(--ink); }
+@media (min-width: 581px) { .proof li { white-space: nowrap; } }
 .proof li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); flex: none; }
 .intro > .h3d { min-width: 0; margin: 0; }
 @media (min-width: 581px) and (max-width: 991px) { .intro { grid-template-columns: minmax(0, 1fr) 240px; gap: 1.5rem; } }
+/* 992-1199px: the sidebar takes 220px, so the 3D column narrows and both CTAs stay on one row */
+@media (min-width: 992px) and (max-width: 1199px) { .intro { grid-template-columns: minmax(0, 1fr) 236px; gap: 1.5rem; } }
+@media (min-width: 992px) and (max-width: 1099px) { .intro { grid-template-columns: minmax(0, 1fr) 200px; gap: 1.2rem; } .intro-cta .btn { padding-inline: 1rem; } }
 @media (max-width: 580px) {
   .intro { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .intro-copy { display: contents; }
   .intro .page-head { order: 1; }
   .intro .lead { order: 2; margin-bottom: 1rem; }
-  .intro > .h3d { order: 3; margin: 0 0 1.1rem; }
-  .intro .proof { order: 4; margin-bottom: 1.3rem; }
-  .intro .intro-cta { order: 5; }
+  .intro .proof { order: 3; margin-bottom: 1.2rem; }
+  .intro .intro-cta { order: 4; }
+  .intro > .h3d { order: 5; margin: 1.4rem 0 0; }
   .intro-cta .btn { flex: 1 1 auto; justify-content: center; }
-  .proof li { font-size: .7rem; padding: .34rem .6rem; }
+  .proof li { font-size: .78rem; padding: .34rem .6rem; }
 }
 
 /* ==== v4 motion system (owner B) ==== */
@@ -893,8 +898,9 @@ html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view
 .h3d-apply::before { content: "$"; color: var(--blue); }
 .h3d-apply:hover { border-color: var(--blue); color: var(--blue); }
 .h3d-apply:active { transform: scale(.97); }
+@media (pointer: coarse) { .h3d-apply { min-height: 44px; padding-inline: 1rem; } }
 .h3d:not(.is-live) .h3d-hint { visibility: hidden; }
 .h3d.is-applied .h3d-hint { color: var(--blue); }
 @media (min-width: 581px) and (max-width: 991px) { .h3d-cap { font-size: .66rem; } }
-@media (max-width: 580px) { .h3d-stage { aspect-ratio: auto; height: 220px; } }
+@media (max-width: 580px) { .h3d-stage { aspect-ratio: auto; height: 260px; } }
 /* ==== /hero3d ==== */

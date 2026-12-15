@@ -100,7 +100,10 @@ function palette() {
 }
 
 /* ---------- scene ---------- */
-export default function init(fig, canvas, gl, fallback) {
+// Yield to the browser between the heavy setup steps (shader compiles, geometry), so none of them is a long task.
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+export default async function init(fig, canvas, gl, fallback) {
   const stage = fig.querySelector('.h3d-stage');
   const btn = fig.querySelector('.h3d-apply');
   const hint = fig.querySelector('.h3d-hint');
@@ -113,6 +116,7 @@ export default function init(fig, canvas, gl, fallback) {
   canvas.className = 'h3d-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   stage.appendChild(canvas);
+  await tick();
 
   const camera = new Camera(gl, { fov: 30, near: 0.5, far: 40 });
   const scene = new Transform();
@@ -133,8 +137,12 @@ export default function init(fig, canvas, gl, fallback) {
       uCoreI: { value: 0.6 }, uDark: { value: 0 }, uWarm: { value: 0 },
     },
   });
-  const back = glassProgram(gl.FRONT), front = glassProgram(gl.BACK);
+  const back = glassProgram(gl.FRONT);
+  await tick();
+  const front = glassProgram(gl.BACK);
+  await tick();
   const geo = slab(gl);
+  await tick();
   const slabs = [];
   for (let i = 0; i < N; i++) {
     const s = { i, boost: 0, flash: 0, base: [0, 0, 0], m: [] };
@@ -157,17 +165,21 @@ export default function init(fig, canvas, gl, fallback) {
       uniforms: { uCore: { value: U.core }, uI: { value: 0.6 }, uPulse: { value: -9 }, uAdd: { value: 0 }, uOrigin: { value: [0, 0, 0] } } }),
   });
   core.setParent(spin);
+  await tick();
 
   const q = quad(gl);
   const glow = new Mesh(gl, { geometry: q, frustumCulled: false,
     program: new Program(gl, { vertex: screenVert, fragment: glowFrag, transparent: true, depthWrite: false, depthTest: false, cullFace: false,
       uniforms: { uColor: { value: [...pal.glow] }, uOpacity: { value: 0.3 }, uAdd: { value: 0 }, uView: { value: [0, 0, 1] } } }) });
+  await tick();
   const shadow = new Mesh(gl, { geometry: q, frustumCulled: false,
     program: new Program(gl, { vertex: quadVert, fragment: shadowFrag, transparent: true, depthWrite: false, depthTest: false, cullFace: false,
       uniforms: { uColor: { value: [...pal.shadow] }, uOpacity: { value: 0.16 } } }) });
+  await tick();
   const beam = new Mesh(gl, { geometry: q, frustumCulled: false,
     program: new Program(gl, { vertex: quadVert, fragment: beamFrag, transparent: true, depthWrite: false, depthTest: false, cullFace: false,
       uniforms: { uColor: { value: U.core }, uI: { value: 0.6 }, uPulse: { value: -9 }, uAdd: { value: 0 } } }) });
+  await tick();
   beam.setParent(tilt);
   beam.rotation.x = -ELEV;
   // draw order: shadow, glow, then the object
@@ -194,7 +206,7 @@ export default function init(fig, canvas, gl, fallback) {
   let tiltT = [0, 0], tiltC = [0, 0];
   let dragYaw = 0, dragPitch = 0, smYaw = 0, smPitch = 0, vel = 0, lastTouch = -1e9, dragging = false;
   let applyAt = -1e9, pulseAt = -1e9, exploded = 0, pulseDur = 1.4;
-  let frames = 0, acc = 0;
+  let frames = 0, acc = 0, prevRaf = 0, hotUntil = 0;
 
   const applyTween = (now) => {
     const k = tweenStart < 0 ? 1 : clamp((now - tweenStart) / 400, 0, 1);
@@ -321,8 +333,13 @@ export default function init(fig, canvas, gl, fallback) {
   const render = () => renderer.render({ scene, camera, sort: false, frustumCull: false, update: true });
 
   let first = true;
+  // Full frame rate while the visitor interacts (drag, apply, tilt, theme tween); 30 fps for the idle drift.
+  const hot = (now) => !motionOn() || dragging || tweenStart >= 0 || now < hotUntil || now - lastTouch < 3500 || Math.abs(vel) > 1e-4;
   const frame = (now) => {
     raf = 0;
+    const iv = prevRaf ? now - prevRaf : 1000 / 60;
+    prevRaf = now;
+    if (!first && last && !hot(now) && now - last < 1000 / 30 - 4) { kick(); return; }
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 60;
     last = now;
     const more = update(now, dt);
@@ -334,11 +351,12 @@ export default function init(fig, canvas, gl, fallback) {
       fig.dispatchEvent(new CustomEvent('hero3d:ready', { bubbles: true }));
     }
     // adaptive quality: drop to DPR 1 if the average frame over 60 frames is slower than 22 ms
+    // (measured on the display's frame interval, so the 30 fps idle cap does not count as slow)
     if (more && dpr > 1) {
-      acc += dt; frames++;
+      acc += Math.min(iv, 100) / 1000; frames++;
       if (frames === 60) { if (acc / 60 > 0.022) { dpr = 1; resize(); } frames = 0; acc = 0; }
     }
-    if (more) kick(); else last = 0;
+    if (more) kick(); else last = prevRaf = 0;
   };
   function kick() {
     if (!raf && visible && !document.hidden && !lost) raf = requestAnimationFrame(frame);
@@ -352,9 +370,10 @@ export default function init(fig, canvas, gl, fallback) {
     const r = main.getBoundingClientRect();
     tiltT[0] = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1) * 10 * D2R;
     tiltT[1] = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1) * 6 * D2R;
+    hotUntil = performance.now() + 1200;
     kick();
   });
-  main.addEventListener('pointerleave', () => { tiltT = [0, 0]; kick(); });
+  main.addEventListener('pointerleave', () => { tiltT = [0, 0]; hotUntil = performance.now() + 1500; kick(); });
 
   let px = 0, py = 0, sx = 0, sy = 0, moved = false, pid = null;
   const P15 = 15 * D2R;
@@ -401,18 +420,26 @@ export default function init(fig, canvas, gl, fallback) {
   let capTimer = 0;
   function apply() {
     const now = performance.now();
+    const say = (msg) => { live.textContent = ''; setTimeout(() => { live.textContent = msg; }, 50); };
     if (motionOn()) {
       if (now - applyAt < 2900) return;
-      applyAt = now; pulseAt = now + 80; pulseDur = 1.0;
+      applyAt = now; pulseAt = now + 80; pulseDur = 1.0; hotUntil = now + 3600;
     } else {
       exploded = exploded ? 0 : 1;
+      if (!exploded) {
+        // closing the stack: restore the hint and say so
+        clearTimeout(capTimer);
+        hint.textContent = hintText; fig.classList.remove('is-applied');
+        say('Stack closed.');
+        kick();
+        return;
+      }
     }
     hint.textContent = 'apply complete · 8 Terraform modules';
     fig.classList.add('is-applied');
     clearTimeout(capTimer);
     capTimer = setTimeout(() => { hint.textContent = hintText; fig.classList.remove('is-applied'); }, 2500);
-    live.textContent = '';
-    setTimeout(() => { live.textContent = 'Exploded view: eight Terraform modules of Nimbus Store.'; }, 50);
+    say('Exploded view: eight Terraform modules of Nimbus Store.');
     kick();
   }
 
@@ -422,6 +449,7 @@ export default function init(fig, canvas, gl, fallback) {
   new MutationObserver(() => {
     from = { ...cur }; to = palette(); tweenStart = performance.now();
     if (!motionOn()) { tiltT = [0, 0]; tiltC = [0, 0]; vel = 0; }
+    else if (exploded) { exploded = 0; hint.textContent = hintText; fig.classList.remove('is-applied'); }
     kick();
   }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
   new ResizeObserver(resize).observe(stage);

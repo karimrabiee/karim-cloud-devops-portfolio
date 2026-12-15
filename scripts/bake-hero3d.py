@@ -2,7 +2,8 @@
 
 Usage (after `npm run build` and with `npx vite preview --port 4173` running):
   python3 scripts/bake-hero3d.py [http://localhost:4173/]
-Needs Python Playwright (with Chromium), Pillow and NumPy. Writes public/images/hero3d/stack-{light,dark}.webp.
+Needs Python Playwright (with Chromium), Pillow and NumPy. Writes public/images/hero3d/stack-{light,dark}.v1.webp (bump VERSION, and the name in hero3d/boot.js, when the look changes:
+/images/* is served with immutable caching).
 
 The scene is rendered at its rest pose (yaw 35 degrees, core at 60%, glow and shadow) with motion off,
 over the card colour of each theme. Additive light cannot live in a plain alpha image, so each pixel is
@@ -15,7 +16,8 @@ import numpy as np
 from PIL import Image
 from playwright.async_api import async_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/?gl=force'
+VERSION = 'v1'  # cache-busting name: /images/* is immutable for a year
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'images' / 'hero3d'
 MAX_BYTES = 30 * 1024
 # Headless Chromium runs WebGL on SwiftShader, which a real visitor's browser would refuse via
@@ -102,8 +104,8 @@ async def main():
             shot = Image.open(io.BytesIO(await pg.screenshot(clip=box))).convert('RGB').resize((600, 600), Image.LANCZOS)
             rgb = tuple(int(card[i:i + 2], 16) for i in (1, 3, 5))
             img = solid_body(smooth_faint(unblend(np.asarray(shot), rgb)), rgb)
-            q, n = save_small(img, OUT / f'stack-{theme}.webp')
-            print(f'stack-{theme}.webp: 600x600, quality {q} (lossless alpha), {n / 1024:.1f} KB')
+            q, n = save_small(img, OUT / f'stack-{theme}.{VERSION}.webp')
+            print(f'stack-{theme}.{VERSION}.webp: 600x600, quality {q} (lossless alpha), {n / 1024:.1f} KB')
             await ctx.close()
         await b.close()
 
