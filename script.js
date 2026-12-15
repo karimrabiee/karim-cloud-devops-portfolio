@@ -16,7 +16,7 @@ const themeButtons = $$('.theme-btn');
 function syncTheme() {
   const dark = root.dataset.theme === 'dark';
   themeButtons.forEach((b) => {
-    b.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    b.setAttribute('aria-label', dark ? 'Dark theme, switch to light' : 'Light theme, switch to dark');
     const t = $('.theme-label', b); if (t) t.textContent = dark ? 'Dark' : 'Light';
   });
   $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0d0e12' : '#f4f6fb'; });
