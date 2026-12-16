@@ -1,0 +1,147 @@
+# Carousel for the blog post content/posts/git-github-tricks.md.
+# Facts only from incivra docs/TROUBLESHOOTING.md (entries 1, 5, 6), PRs #8, #11, #19, .gitignore,
+# .gitattributes and .github/workflows/deploy.yml. Karim reviews before anything is posted.
+meta:
+  series: trick
+  tool: "Git & GitHub"
+  theme: dark
+  name: Karim Rabie
+  domain: karim-cloud-devops-portfolio.pages.dev
+  role: "Cloud & DevOps · AWS SAA · Terraform Associate"
+  url: karim-cloud-devops-portfolio.pages.dev/blog/git-github-tricks/
+
+slides:
+  - type: cover
+    meta: "INCIVRA · December 2026"
+    hook: "Git and GitHub errors I hit, and the ==habits== they left me"
+    sub: "Real messages from my projects, each with the cause and the fix."
+    alt: >-
+      Cover. Trick, Git and GitHub. INCIVRA, December 2026. Headline: Git and GitHub errors I hit,
+      and the habits they left me. Real messages from my projects, each with the cause and the fix.
+
+  - type: problem
+    kicker: "Error 1"
+    title: "`gh pr create` failed twice"
+    terminal:
+      title: "WSL · bash"
+      right: "13 Dec 2026"
+      lines:
+        - "$ gh pr create"
+        - "{err:pull request create failed:}"
+        - "GraphQL: Head sha can't be blank,"
+        - "Base sha can't be blank,"
+        - "No commits between release/0.5.1"
+        - "and docs/licence-and-security-policy,"
+        - "{err:Head ref must be a branch}"
+    note: "Cause: the branch was only on my machine."
+    alt: >-
+      Error 1: gh pr create failed twice. The terminal shows: pull request create failed. GraphQL: Head sha
+      can't be blank, Base sha can't be blank, No commits between release/0.5.1 and
+      docs/licence-and-security-policy, Head ref must be a branch. Cause: the branch was only on my machine.
+
+  - type: step
+    kicker: "Fix"
+    title: "Push first, then check the upstream"
+    lines:
+      - "A pull request is created on GitHub, so GitHub needs the branch."
+    code:
+      title: "bash"
+      lines:
+        - "$ git push -u origin <branch>"
+        - "$ git status -sb"
+        - "{ok:## <branch>...origin/<branch>}"
+        - "# no ...origin/ part = not pushed"
+    alt: >-
+      Fix: push first, then check the upstream. A pull request is created on GitHub, so GitHub needs the
+      branch. Commands: git push -u origin branch, then git status -sb, which shows branch...origin/branch.
+      If the origin part is missing, the branch is not pushed.
+
+  - type: step
+    kicker: "Secrets"
+    title: "Prove a file is ignored"
+    lines:
+      - "A file Git already tracks is never reported. Untrack it with `git rm --cached`."
+    code:
+      title: "bash"
+      lines:
+        - "$ git check-ignore -v .env"
+        - "{ok:.gitignore:2:.env    .env}"
+        - "# file : line : rule, then the path"
+    alt: >-
+      Secrets: prove a file is ignored. git check-ignore -v .env prints .gitignore, line 2, the rule .env,
+      and the path. A file Git already tracks is never reported; untrack it with git rm --cached.
+
+  - type: step
+    kicker: "Issues"
+    title: "`Closes #N` only works on the default branch"
+    lines:
+      - "PRs into my release branch: `Refs #7`, and I close the issue by hand."
+      - "PRs into `main`: `Closes #18`, and GitHub closes it on merge."
+    alt: >-
+      Issues: Closes N only works on the default branch. Pull requests into my release branch use Refs 7,
+      and I close the issue by hand. Pull requests into main use Closes 18, and GitHub closes it on merge.
+
+  - type: step
+    kicker: "Line endings"
+    title: "One `.gitattributes` for every laptop"
+    code:
+      title: ".gitattributes"
+      lines:
+        - "* text=auto eol=lf"
+        - "*.ps1 text eol=crlf"
+        - "# a shell script saved with CRLF:"
+        - "{err:/usr/bin/env: 'bash\\r':}"
+        - "{err:No such file or directory}"
+    lines:
+      - "Then `git add --renormalize .` for files already committed."
+    alt: >-
+      Line endings: one .gitattributes for every laptop. Star text=auto eol=lf, and .ps1 files text eol=crlf.
+      A shell script saved with CRLF fails with: /usr/bin/env: 'bash\r': No such file or directory.
+      Then run git add --renormalize dot for files already committed.
+
+  - type: problem
+    kicker: "Error 2 · CI"
+    title: "`plan-dev` red on every PR"
+    terminal:
+      title: "GitHub Actions · plan-dev"
+      right: "12 Dec 2026"
+      lines:
+        - "{err:Input required and not supplied:}"
+        - "{err:aws-region}"
+    note: "No AWS account yet. Now the job is skipped until the role variable exists."
+    alt: >-
+      Error 2, CI: plan-dev red on every pull request with: Input required and not supplied: aws-region.
+      There is no AWS account yet. Now the job is skipped until the role variable exists.
+
+  - type: takeaway
+    kicker: "Lesson"
+    statement: "Skipped is not passed."
+    text: "A skipped check means “not tested”. An always-red check teaches you to ignore red."
+    alt: >-
+      Lesson: skipped is not passed. A skipped check means not tested. An always-red check teaches
+      you to ignore red.
+
+  - type: step
+    kicker: "Security"
+    title: "Never paste `${{ inputs }}` into `run:`"
+    code:
+      title: "deploy.yml"
+      lines:
+        - "env:"
+        - "  ROLLBACK_TAG: ${{ inputs.image_tag }}"
+        - "run: |"
+        - "  [[ \"$ROLLBACK_TAG\" =~ ^[0-9a-f]{40}$ ]]"
+    lines:
+      - "Through `env:` the value is only data, never part of the script."
+    alt: >-
+      Security: never paste inputs expressions into run. In deploy.yml the input goes into an env variable,
+      ROLLBACK_TAG, and the script checks it is a 40-character commit SHA. Through env the value is only
+      data, never part of the script.
+
+  - type: end
+    cta: "Full write-up on my blog"
+    text: "7 problem cards, a symptom finder and my checklist before every pull request."
+    alt: >-
+      Full write-up on my blog at karim-cloud-devops-portfolio.pages.dev: 7 problem cards, a symptom finder
+      and my checklist before every pull request. Karim Rabie, Cloud and DevOps, AWS Solutions Architect
+      Associate, Terraform Associate.
