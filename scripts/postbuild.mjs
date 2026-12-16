@@ -1,7 +1,10 @@
-// Runs after `vite build`: writes sitemap.xml, robots.txt, llms.txt and 404.html using the site URL from .env.
+// Runs after `vite build`: writes sitemap.xml, feed.xml, robots.txt, llms.txt and 404.html using the site URL from .env.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { routes } from '../vite.config.js';
+import { routes, lastmod } from '../vite.config.js';
+import { loadContent } from './content/load.mjs';
+import { renderFeed } from './content/site.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -10,10 +13,15 @@ const SITE = (process.env.VITE_SITE_URL || envFile.match(/^VITE_SITE_URL=(.+)$/m
 if (!/^https?:\/\//.test(SITE)) throw new Error('VITE_SITE_URL must be an absolute URL');
 const today = new Date().toISOString().slice(0, 10);
 
+// lastmod: blog pages use updated / date_published from their frontmatter; hand-written pages use the
+// date of the last commit that touched them (falls back to today outside a git checkout).
+const gitDate = (file) => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', file], { cwd: root, encoding: 'utf8' }).trim(); } catch { return ''; } };
+const lastmodFor = (r) => lastmod[r] || gitDate(r ? `${r}/index.html` : 'index.html') || today;
 const urls = routes.map((r) => (r ? r + '/' : ''));
-const priority = (u) => (u === '' ? '1.0' : /^(portfolio|resume|blog)\/$/.test(u) ? '0.9' : u.startsWith('blog/') ? '0.7' : '0.5');
+const priority = (u) => (u === '' ? '1.0' : /^(portfolio|resume|blog)\/$/.test(u) ? '0.9' : /^(blog|til|start)\//.test(u) ? '0.7' : '0.5');
 writeFileSync(dist + 'sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-  urls.map((u) => `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${priority(u)}</priority>\n  </url>`).join('\n') + '\n</urlset>\n');
+  routes.map((r) => { const u = r ? r + '/' : ''; return `  <url>\n    <loc>${SITE}${u}</loc>\n    <lastmod>${lastmodFor(r)}</lastmod>\n    <priority>${priority(u)}</priority>\n  </url>`; }).join('\n') + '\n</urlset>\n');
+writeFileSync(dist + 'feed.xml', renderFeed(loadContent(), SITE));
 writeFileSync(dist + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(dist + 'llms.txt', `# Karim Rabie
 
@@ -25,6 +33,7 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 - [Resume](${SITE}resume/): experience, education, core competencies, tools
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
 - [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions OIDC, WAF testing and serverless pipelines
+- [RSS feed](${SITE}feed.xml): every published post and TIL note
 - [Contact](${SITE}contact/)
 - [Infrastructure](${SITE}infrastructure/): how this site is delivered and how the Terraform project deploys
 
@@ -57,4 +66,4 @@ writeFileSync(dist + '404.html', `<!doctype html>
 </html>
 `);
 writeFileSync(dist + '.nojekyll', '');
-console.log(`postbuild: sitemap (${urls.length} urls), robots, llms.txt and 404.html written for ${SITE}`);
+console.log(`postbuild: sitemap (${urls.length} urls), feed.xml, robots, llms.txt and 404.html written for ${SITE}`);
