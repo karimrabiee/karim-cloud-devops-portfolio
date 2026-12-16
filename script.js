@@ -630,5 +630,14 @@ if (blogList) {
   chips.forEach((c) => c.addEventListener('click', () => { cat = c.dataset.cat; chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c))); run(); }));
 }
 
+/* ---------- code blocks and tables that scroll sideways can be reached and scrolled with the keyboard ---------- */
+const scrollables = $$('.prose pre, .prose .table-wrap');
+if (scrollables.length) {
+  const mark = () => scrollables.forEach((el) => {
+    if (el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0; else el.removeAttribute('tabindex');
+  });
+  mark(); addEventListener('resize', mark, { passive: true });
+}
+
 /* ---------- year in the footer ---------- */
 if ($('#year')) $('#year').textContent = String(new Date().getFullYear());
