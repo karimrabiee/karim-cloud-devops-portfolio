@@ -269,7 +269,7 @@ a.stat:hover .num { color: var(--blue); }
 .search-box input { width: 100%; padding: .75rem 1rem .75rem 2.8rem; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--card); color: var(--ink); font: 400 .9rem var(--font-mono); }
 .search-box input:focus-visible { outline-offset: 2px; }
 .year-counts { display: flex; gap: 1rem; margin: 0 0 1rem; font: 700 .8rem var(--font-mono); color: var(--ink); }
-.year-counts span { color: var(--faint); margin-left: .3rem; }
+.year-counts span { color: var(--muted); margin-left: .3rem; }
 .post-list { display: grid; gap: 1.3rem; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
 .post { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 2rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-decoration: none; color: inherit; transition: border-color .2s, box-shadow .2s; }
 .post:hover { border-color: color-mix(in srgb, var(--blue) 40%, var(--line)); box-shadow: var(--shadow); }
@@ -828,3 +828,6 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
   .toast { bottom: calc(var(--bn-h) + env(safe-area-inset-bottom, 0px) + 1rem); }
   .to-top { right: calc(16px + env(safe-area-inset-right, 0px)); }
 }
+/* the availability list sits inside a contact-list row: do not inherit the row grid */
+.contact-list .avail-lines li { display: flex; align-items: center; gap: .7rem; padding: .3rem 0 .3rem 3px; border: 0; }
+.contact-list .avail-lines .mono-note { padding-left: 0; font: 400 .85rem var(--font-mono); color: var(--muted); }
