@@ -3,8 +3,9 @@
 // - build: every generated route is a Rollup input (see vite.config.js); this plugin loads its HTML.
 // - dev:   pages are rendered on each request (drafts included) and the browser reloads when content/ changes.
 import { join } from 'node:path';
-import { ROOT } from './load.mjs';
+import { ROOT, loadContent } from './load.mjs';
 import { renderSite } from './site.mjs';
+import { postsIndex, fillPostLists, POSTS_JSON } from './posts-index.mjs';
 
 const CODE_CSS = '/code-theme.css';
 const absFor = (route) => join(ROOT, route, 'index.html');
@@ -24,6 +25,15 @@ export function contentPages() {
     enforce: 'pre',
     configResolved(config) { isDev = config.command === 'serve'; },
     async buildStart() { if (!isDev) await render(); },
+    // posts.json: the list of published posts for the search palette and the terminal (fetched from the same origin)
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: POSTS_JSON, source: JSON.stringify(postsIndex(loadContent())) });
+    },
+    // hand-written pages: fill <!-- posts:latest --> lists (home "Latest notes", "Keep reading" on old posts)
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) { return fillPostLists(html, ctx.path, loadContent(isDev ? { drafts: true } : {})); },
+    },
     resolveId(id) {
       const [path, query] = id.split('?');
       if (path === CODE_CSS || path === join(ROOT, CODE_CSS)) return join(ROOT, CODE_CSS) + (query ? `?${query}` : '');
@@ -46,6 +56,10 @@ export function contentPages() {
       });
       server.middlewares.use(async (req, res, next) => {
         try {
+          if ((req.url || '').split('?')[0] === '/' + POSTS_JSON) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            return res.end(JSON.stringify(postsIndex(loadContent({ drafts: true }))));
+          }
           const path = decodeURIComponent((req.url || '/').split('?')[0]);
           const route = path.replace(/^\//, '').replace(/(index\.html)?$/, '').replace(/\/$/, '');
           if (!route) return next();
