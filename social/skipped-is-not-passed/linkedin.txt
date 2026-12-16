@@ -1,0 +1,23 @@
+Broke & Fixed #2: skipped is not passed.
+
+Every infrastructure pull request in INCIVRA had a red check:
+Input required and not supplied: aws-region
+
+The plan-dev job signs in to AWS to run terraform plan. There was no AWS account behind it yet. Nothing was wrong with the Terraform.
+
+Leaving it red was the easy option. It's also how a team learns to ignore red. The day a real failure appears, nobody looks.
+
+The job already skipped PRs from forks. I added one more condition: run only when the AWS role variable exists.
+
+if: github.event.pull_request.head.repo.full_name == github.repository && vars.AWS_PLAN_ROLE_ARN_DEV != ''
+
+- The variable check switches the job on by itself once AWS is set up
+- The repo check (already there) keeps forks away from the AWS role
+
+gh pr checks now shows: plan-dev skipped, static passed.
+
+But I'm careful about one thing. Skipped means "not tested", and GitHub still shows "All checks have passed". No Terraform plan for this project has run against AWS yet, and my status docs say so.
+
+How do you handle CI jobs that depend on an account that doesn't exist yet?
+
+#GitHubActions #Terraform #CICD

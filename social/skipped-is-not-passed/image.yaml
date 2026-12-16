@@ -1,0 +1,29 @@
+meta:
+  series: broke-fixed
+  series_no: 2
+  theme: dark
+  name: Karim Rabie
+  domain: karim-cloud-devops-portfolio.pages.dev
+  role: "Cloud & DevOps · AWS SAA · Terraform Associate"
+  url: karim-cloud-devops-portfolio.pages.dev/blog/skipped-is-not-passed/
+
+slides:
+  - type: problem
+    kicker: "Skipped is not passed"
+    title: "A red check with no AWS behind it"
+    text: "Every infra PR failed `plan-dev`. The Terraform was fine. There was no AWS account yet."
+    terminal:
+      title: "infra.yml · plan-dev"
+      lines:
+        - "{err:Error:} Input required and not"
+        - "  supplied: aws-region"
+        - "{c:# added in PR #8: run only when AWS is set up}"
+        - "if: vars.AWS_PLAN_ROLE_ARN_DEV != ''"
+        - "{c:# gh pr checks}"
+        - "plan-dev  {wrn:skipped}   static  {ok:pass}"
+    note: "Skipped means not tested. No plan has run against AWS yet."
+    alt: >-
+      Skipped is not passed: a red check with no AWS behind it. On every infrastructure pull request, the plan-dev job in infra.yml failed
+      with Error: Input required and not supplied: aws-region. The fix, added in pull request 8, runs the job only when the
+      AWS_PLAN_ROLE_ARN_DEV variable is set. gh pr checks now shows plan-dev skipped and static
+      passed. Skipped means not tested; no plan has run against AWS yet.

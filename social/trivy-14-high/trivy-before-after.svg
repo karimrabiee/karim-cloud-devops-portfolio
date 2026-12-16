@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 888 540" role="img" aria-labelledby="tvt tvd">
+  <title id="tvt">Runtime image before and after the fix</title>
+  <desc id="tvd">Before: OS packages in the base image had 9 HIGH vulnerabilities and pip with Python packages had 5, so the Trivy image check failed with 14 HIGH. After: the runtime stage installs the OS updates and pip is removed, and the Trivy check ends with exit code 0.</desc>
+  <style>
+    .lbl  { font: 600 24px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; fill: var(--muted, #9aa2b8); }
+    .lblA { font: 600 24px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; fill: var(--accent, #7b95ff); }
+    .t    { font: 500 26px "DM Sans", system-ui, sans-serif; fill: var(--ink, #f1f3f9); }
+    .m    { font: 600 24px "JetBrains Mono", ui-monospace, monospace; }
+    .bad  { fill: var(--bad, #ff8a80); }
+    .good { fill: var(--good, #3ec77c); }
+    .mut  { fill: var(--muted, #9aa2b8); }
+    .box  { fill: var(--surface, #15171e); stroke: var(--line, #2a2f3c); stroke-width: 2; }
+    .boxB { fill: var(--surface, #15171e); stroke: var(--bad, #ff8a80); stroke-width: 2; }
+    .boxG { fill: var(--surface, #15171e); stroke: var(--good, #3ec77c); stroke-width: 2; }
+    .gone { fill: none; stroke: var(--line, #2a2f3c); stroke-width: 2; stroke-dasharray: 8 8; }
+    .edge { stroke: var(--muted, #9aa2b8); stroke-width: 3; fill: none; }
+    .head { fill: var(--muted, #9aa2b8); }
+  </style>
+
+  <!-- BEFORE -->
+  <text class="lbl" x="0" y="24">BEFORE</text>
+  <rect class="box" x="0" y="48" width="420" height="120" rx="12"/>
+  <text class="t" x="28" y="98">OS packages, base image</text>
+  <text class="m bad" x="28" y="140">9 HIGH</text>
+
+  <rect class="box" x="0" y="188" width="420" height="120" rx="12"/>
+  <text class="t" x="28" y="238">pip + Python packages</text>
+  <text class="m bad" x="28" y="280">5 HIGH</text>
+
+  <path class="edge" d="M210 316 V 364"/>
+  <path class="head" d="M198 360 L210 380 L222 360 Z"/>
+
+  <rect class="boxB" x="0" y="392" width="420" height="140" rx="12"/>
+  <text class="t" x="28" y="444">Trivy image check</text>
+  <text class="m bad" x="28" y="490">FAIL · 14 HIGH</text>
+
+  <!-- AFTER -->
+  <text class="lblA" x="468" y="24">AFTER</text>
+  <rect class="box" x="468" y="48" width="420" height="120" rx="12"/>
+  <text class="t" x="496" y="98">OS updates installed</text>
+  <text class="m good" x="496" y="140">fixes applied</text>
+
+  <rect class="gone" x="468" y="188" width="420" height="120" rx="12"/>
+  <text class="t" x="496" y="238">pip removed</text>
+  <text class="m mut" x="496" y="280">only needed to build</text>
+
+  <path class="edge" d="M678 316 V 364"/>
+  <path class="head" d="M666 360 L678 380 L690 360 Z"/>
+
+  <rect class="boxG" x="468" y="392" width="420" height="140" rx="12"/>
+  <text class="t" x="496" y="444">Trivy image check</text>
+  <text class="m good" x="496" y="490">PASS · exit code 0</text>
+</svg>

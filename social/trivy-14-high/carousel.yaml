@@ -1,0 +1,109 @@
+# Sample carousel. Facts only from incivra docs/TROUBLESHOOTING.md entry 4 (2026-12-12).
+# Draft: Karim reviews before anything is posted.
+meta:
+  series: broke-fixed          # incivra-log | broke-fixed | trick | why-i-chose | field-notes | learning-log
+  series_no: 1
+  # tool: Docker               # only for series: trick  ->  "Trick · Docker #N"
+  theme: dark                  # dark | light
+  name: Karim Rabie
+  domain: karim-cloud-devops-portfolio.pages.dev
+  role: "Cloud & DevOps · AWS SAA · Terraform Associate"
+  url: karim-cloud-devops-portfolio.pages.dev/blog/trivy-14-high/   # placeholder slug
+
+slides:
+  - type: cover
+    meta: "INCIVRA · 12 Dec 2026"
+    hook: "==14 HIGH== vulnerabilities in my Docker image"
+    sub: "The CI image scan failed. What caused it, how I fixed it, and how I check it now."
+    alt: >-
+      Cover. Series: Broke and Fixed. INCIVRA, 12 December 2026.
+      Headline: 14 HIGH vulnerabilities in my Docker image. The CI image scan failed; what caused it,
+      how I fixed it, and how I check it now.
+
+  - type: problem
+    kicker: "The symptom"
+    title: "The `image` check failed in CI"
+    terminal:
+      title: "CI · image check"
+      right: "Trivy"
+      lines:
+        - "$ trivy image --severity HIGH,CRITICAL \\"
+        - "    --ignore-unfixed --exit-code 1 incivra:ci"
+        - "incivra:ci (debian 13.8)"
+        - "{err:Total: 9} (HIGH: 9, CRITICAL: 0)"
+        - "Python (python-pkg)"
+        - "{err:Total: 5} (HIGH: 5, CRITICAL: 0)"
+    note: "From the CI log of the failed image job, Trivy 0.58.1."
+    alt: >-
+      The symptom: the image check failed in CI. The terminal shows the Trivy command and its two totals:
+      Debian OS packages, 9 HIGH; Python packages, 5 HIGH.
+
+  - type: step
+    figure: "9"
+    figure_of: "/14"
+    kicker: "Cause, part 1"
+    title: "In OS packages of the base image"
+    lines:
+      - "Fixes were already published for all 9."
+      - "The runtime stage was not installing the OS updates."
+    alt: >-
+      Cause, part 1: 9 of the 14 were in operating system packages of the base image. Fixes were
+      already published for all 9, but the runtime stage was not installing the OS updates.
+
+  - type: step
+    figure: "5"
+    figure_of: "/14"
+    kicker: "Cause, part 2"
+    title: "In packages that came with pip"
+    lines:
+      - "pip is needed only while the image is built."
+      - "The app never uses it at run time, but it shipped anyway."
+    alt: >-
+      Cause, part 2: 5 were in packages that came with pip and setuptools (old msgpack, setuptools and urllib3 copies). pip is needed only while the
+      image is built; the app never uses it at run time, but it shipped anyway.
+
+  - type: diagram
+    kicker: "The fix · PR #6"
+    title: "Runtime stage: install OS updates, remove pip"
+    svg: trivy-before-after.svg
+    caption: "One change in the Dockerfile runtime stage."
+    alt: >-
+      The fix, pull request 6. Before and after diagram. Before: OS packages in the base image had
+      9 HIGH, pip and Python packages had 5, so the Trivy image check failed with 14 HIGH. After:
+      the runtime stage installs OS updates and removes pip, which is only needed to build, and the
+      Trivy image check passes with exit code 0.
+
+  - type: step
+    kicker: "How I check it"
+    title: "The same scan, run locally"
+    lines:
+      - "`--ignore-unfixed` skips issues with no fix yet, so it fails only on what I can act on."
+    code:
+      title: "local shell"
+      lines:
+        - "$ trivy image \\"
+        - "    --severity HIGH,CRITICAL \\"
+        - "    --ignore-unfixed \\"
+        - "    --exit-code 1 \\"
+        - "    incivra:0.5.1"
+        - "{c:# ends with} {ok:exit code 0}{c:: image check passes}"
+    alt: >-
+      How I check it: the same scan, run locally. Command: trivy image --severity HIGH,CRITICAL
+      --ignore-unfixed --exit-code 1 incivra:0.5.1. It ends with exit code 0 and the image check
+      passes. The ignore-unfixed flag skips issues with no fix yet, so it fails only on what I can act on.
+
+  - type: takeaway
+    kicker: "Lesson"
+    statement: "Don't ship tools your app doesn't need at run time."
+    text: "New vulnerabilities are published all the time, so this check can fail again without a single code change."
+    alt: >-
+      Lesson: don't ship tools your app doesn't need at run time. New vulnerabilities are published
+      all the time, so this check can fail again without a single code change.
+
+  - type: end
+    cta: "Full write-up on my blog"
+    text: "The Dockerfile change, the exact command, and what the scan does and doesn't prove."
+    alt: >-
+      Full write-up on my blog at karim-cloud-devops-portfolio.pages.dev, with the Dockerfile change,
+      the exact command, and what the scan does and doesn't prove. Karim Rabie, Cloud and DevOps,
+      AWS Solutions Architect Associate, Terraform Associate.

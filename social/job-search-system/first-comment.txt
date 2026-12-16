@@ -1,0 +1,1 @@
+Full design, with the table mapping each infrastructure idea to the job search: <BLOG_URL>/blog/job-search-system/

@@ -1,0 +1,2 @@
+Write-up with the full workflow condition and why each part is there: <BLOG_URL>/blog/skipped-is-not-passed/
+PR #8 in github.com/karimrabiee/incivra-cloud-incident-intelligence

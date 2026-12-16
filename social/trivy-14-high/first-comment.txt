@@ -1,0 +1,2 @@
+Full write-up with the Dockerfile diff and why I use --ignore-unfixed: <BLOG_URL>/blog/trivy-14-high/
+The PR is #6 in github.com/karimrabiee/incivra-cloud-incident-intelligence

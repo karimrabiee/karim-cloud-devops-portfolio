@@ -1,0 +1,2 @@
+Full write-up, with the table of h1: vs zh: and what to do on Mac/Windows/ARM: <BLOG_URL>/blog/terraform-lock-files/
+PR #4 in github.com/karimrabiee/incivra-cloud-incident-intelligence

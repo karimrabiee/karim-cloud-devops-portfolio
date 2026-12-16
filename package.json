@@ -8,9 +8,18 @@
     "build": "vite build && node scripts/postbuild.mjs",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "check": "node scripts/check.mjs",
-    "verify": "npm run build && npm run check"
+    "verify": "npm run build && npm run check",
+    "check:sensitive": "node scripts/check-sensitive.mjs content blog",
+    "lint:md": "npx --yes markdownlint-cli2@0.24.2",
+    "build:drafts": "BLOG_DRAFTS=1 npm run build"
   },
   "devDependencies": {
+    "@shikijs/transformers": "4.6.1",
+    "gray-matter": "4.0.3",
+    "markdown-it": "15.1.0",
+    "markdown-it-anchor": "10.1.0",
+    "markdown-it-container": "4.0.0",
+    "shiki": "4.6.1",
     "vite": "^6.4.6"
   }
 }

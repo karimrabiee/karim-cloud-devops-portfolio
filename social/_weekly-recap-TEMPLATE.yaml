@@ -1,0 +1,39 @@
+# Weekly "This week I learned" carousel (Thursdays). Copy to social/week-YYYY-WW/carousel.yaml.
+# One slide per TIL (3-5), taken only from TILs already published on the blog this week.
+# Build: python3 tools/content-kit/carousel/build.py social/week-YYYY-WW/carousel.yaml --out /tmp/week
+meta:
+  series: learning-log
+  series_no: 1                 # week number of the recap series
+  theme: dark
+  name: Karim Rabie
+  domain: karim-cloud-devops-portfolio.pages.dev
+  role: "Cloud & DevOps · AWS SAA · Terraform Associate"
+  url: karim-cloud-devops-portfolio.pages.dev/til/
+
+slides:
+  - type: cover
+    meta: "Week of DD Mon YYYY"
+    hook: "This week I ==learned== N things"
+    sub: "One per slide. Each one came from real work on INCIVRA."
+    alt: "Cover. This week I learned N things. One per slide, each from real work on INCIVRA."
+
+  - type: step                 # repeat this block once per TIL
+    kicker: "TIL · <Tool>"
+    title: "<the lesson in under 8 words>"
+    lines:
+      - "<where it came up, one line>"
+    code:
+      title: "<shell | Dockerfile | hcl | yaml>"
+      lines:
+        - "<the exact command or line>"
+    alt: "<the slide in one plain sentence, including the command>"
+
+  - type: takeaway
+    kicker: "The one I'll keep"
+    statement: "<the most useful lesson of the week>"
+    alt: "<same in plain words>"
+
+  - type: end
+    cta: "All my TIL notes"
+    text: "Short notes on what I learn every day, with the exact commands."
+    alt: "All my TIL notes on my blog at karim-cloud-devops-portfolio.pages.dev/til."

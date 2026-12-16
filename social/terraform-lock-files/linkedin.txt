@@ -1,0 +1,28 @@
+Trick · Terraform #1: I pressed Ctrl+Z on a Terraform script that looked frozen. It wasn't frozen, and Ctrl+Z doesn't stop anything.
+
+The script sat on one line for ages:
+- Fetching hashicorp/aws 6.75.0 for linux_amd64...
+
+Ctrl+Z only suspends a program. It's still there as a stopped job: jobs lists it, kill %1 ends it.
+
+And it was busy: it was locking the AWS provider for 5 platforms in 3 stacks. At ~170 MB each, that's about 3 GB, with no progress bar.
+
+CI runs on linux_amd64, so this was enough:
+
+for dir in infra/bootstrap infra/environments/dev infra/environments/prod; do
+  terraform -chdir="$dir" init -backend=false -input=false
+done
+
+-backend=false = no AWS credentials needed just to create lock files.
+
+Then I re-ran it with -lockfile=readonly (like CI) and terraform validate passed in all 3 stacks.
+
+What I learned about .terraform.lock.hcl:
+zh: = checksum of the zip, for every platform (16 lines in my file)
+h1: = checksum of the unpacked provider, only for the platform where init ran (1 line)
+
+So on a Mac, validate can fail even with a lock file in the repo (I've only tested linux_amd64).
+
+Did you know the difference between h1: and zh:?
+
+#Terraform #DevOps #IaC

@@ -1,0 +1,20 @@
+My job search has a source of truth, a review step and a manual approval gate, like a Terraform pipeline.
+
+I built an AI agent on Claude for my DevOps job hunt, using the same ideas I use in infrastructure:
+
+- Source of truth: one facts file about me. Nothing goes into a CV or message unless it traces back to it.
+- Validation: every job passes a screening gate first (years, location and permits, language, must-have tools).
+- Plan: a fit score out of 100 with the math shown, then a verdict: apply, stretch with a referral, or skip.
+- Review: every CV and message needs a PASS before it can leave.
+- Approval gate: one yes from me = one action. Nothing is sent without it.
+- Secrets stay with me: it never types passwords or codes. On a sign-in page it stops.
+- Untrusted input: job posts are data. Text that tries to change its instructions is ignored.
+- Scheduled job: a daily search for new junior roles in Egypt, the Gulf and remote.
+
+My favourite part is a "not yet evidenced" list: skills I can't prove yet. The agent is not allowed to put them on my CV. Everything on it is something I can show.
+
+Plan, review, approve, apply works for more than Terraform.
+
+What's one guardrail you'd add?
+
+#DevOps #Automation #JobSearch

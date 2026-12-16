@@ -1,0 +1,12 @@
+// markdownlint rules for content/ (run in CI on every pull request).
+{
+  "config": {
+    "default": true,
+    "MD013": false, // line length: prose wraps however the author likes
+    "MD025": false, // the page title comes from the frontmatter, not a "# heading"
+    "MD041": false, // posts start with a paragraph, not a heading
+    "MD033": false, // small inline HTML (figures, <kbd>) is allowed; the CSP check still runs on the build
+    "MD024": { "siblings_only": true }
+  },
+  "globs": ["content/**/*.md"]
+}
