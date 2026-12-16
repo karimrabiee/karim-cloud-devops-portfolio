@@ -1,0 +1,68 @@
+/* Interactive blog posts (frontmatter `interactive: true`), loaded only on those pages.
+   Kept apart from styles.css and content.css on purpose. Tokens only, so dark mode follows the site.
+   Without JavaScript: cards are native <details>, the finder is a list of links, the checklist is a list. */
+
+/* topic blocks and filter chips */
+.ix-filters { margin: 1.6rem 0 1.2rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
+.ix-filters[hidden] { display: none; }
+.ix .ix-label { margin: 0 0 .55rem; font: 700 .72rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ix-chips { gap: .45rem; }
+.ix-chips .chip { min-height: 44px; }
+.ix-topic[hidden], .ix-card[hidden] { display: none; }
+
+/* problem cards */
+.ix-card { margin: 0 0 .8rem; border: 1px solid var(--line); border-left: 4px solid var(--amber); border-radius: 14px; background: var(--card); scroll-margin-top: 84px; transition: box-shadow .3s; }
+.ix-card > summary { display: flex; gap: .7rem; align-items: flex-start; padding: .9rem 1.1rem; cursor: pointer; list-style: none; color: var(--ink); font-weight: 500; line-height: 1.45; min-height: 44px; }
+.ix-card > summary::-webkit-details-marker { display: none; }
+.ix-card > summary::before { content: "+"; flex: none; display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; margin-top: .05rem; border-radius: 6px; background: var(--tint); color: var(--blue); font: 700 .9rem var(--font-mono); }
+.ix-card[open] > summary::before { content: "−"; }
+.ix-card > summary:hover .ix-card-title { color: var(--blue); }
+.ix-card-title { min-width: 0; overflow-wrap: anywhere; }
+.ix-card-body { padding: 0 1.1rem 1rem 3.2rem; }
+.ix-card-body > :last-child { margin-bottom: 0; }
+.ix-card-body p { margin-bottom: .7rem; }
+.ix-card.ix-flash { box-shadow: 0 0 0 3px var(--blue); }
+
+/* "What's wrong?" finder */
+.ix-finder { margin: 1.4rem 0 1.6rem; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--blue-soft); }
+.ix-finder-form label { display: block; margin: 0 0 .5rem; font-weight: 500; color: var(--ink); }
+.ix-finder-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ix-finder select { flex: 1 1 16rem; min-width: 0; max-width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1.5px solid var(--border-ui); border-radius: 8px; background: var(--card); color: var(--ink); font: 400 .92rem var(--font-body); }
+.ix-go { min-height: 44px; }
+
+/* copy buttons */
+.ix-code { position: relative; }
+.ix-code pre.code { padding-top: 2.3rem; }
+.ix .ix-code pre.code[data-lang]::before { left: 1.3rem; right: auto; top: .75rem; }
+.ix-copy { position: absolute; top: .45rem; right: .5rem; min-height: 32px; padding: .25rem .7rem; border: 1px solid #3a4466; border-radius: 7px; background: #1a2036; color: #dbe3ff; font: 700 .7rem var(--font-mono); letter-spacing: .06em; cursor: pointer; }
+.ix-copy:hover { border-color: #7b95ff; }
+.ix-copy:focus-visible { outline: 2px solid #7b95ff; outline-offset: 2px; }
+
+/* checklist */
+.ix-checklist { margin: 1.4rem 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card-2); }
+.ix-checklist.ix-ready ul { padding-left: 0; }
+.ix-checklist .ix-check { list-style: none; display: flex; gap: .6rem; align-items: flex-start; margin: 0 0 .5rem; }
+.ix-check input { flex: none; width: 1.2rem; height: 1.2rem; margin-top: .25rem; accent-color: var(--blue); }
+.ix-check label { min-width: 0; cursor: pointer; overflow-wrap: anywhere; }
+.ix-check input:checked + label { color: var(--muted); }
+.ix-check-foot { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; margin-top: .6rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.ix .ix-progress { margin: 0; font: 700 .78rem var(--font-mono); color: var(--muted); }
+
+/* quick-reference table: on a phone each row becomes a small card (task, command, why),
+   so commands are never split in the middle of a word */
+.ix table code { overflow-wrap: break-word; }
+@media (max-width: 640px) {
+  .ix .table-wrap { overflow-x: visible; }
+  .ix table, .ix tbody, .ix tr, .ix td { display: block; width: 100%; }
+  .ix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .prose.ix tr { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .prose.ix td { padding: .1rem 0; border: 0; }
+  .ix td:first-child { font-weight: 500; color: var(--ink); }
+  .ix td:nth-child(3) { color: var(--muted); font-size: .88rem; }
+}
+
+@media (max-width: 520px) {
+  .ix-card-body { padding-left: 1.1rem; }
+  .ix-finder-row .ix-go { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .ix-card { transition: none; } }
