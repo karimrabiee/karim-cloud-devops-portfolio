@@ -30,9 +30,14 @@ export function contentPages() {
       this.emitFile({ type: 'asset', fileName: POSTS_JSON, source: JSON.stringify(postsIndex(loadContent())) });
     },
     // hand-written pages: fill <!-- posts:latest --> lists (home "Latest notes", "Keep reading" on old posts)
+    // and stamp <time data-build-date> with the build day
     transformIndexHtml: {
       order: 'pre',
-      handler(html, ctx) { return fillPostLists(html, ctx.path, loadContent(isDev ? { drafts: true } : {})); },
+      handler(html, ctx) {
+        const today = new Date().toISOString().slice(0, 10);
+        const dated = html.replace(/<time data-build-date datetime="[^"]*">[^<]*<\/time>/g, `<time data-build-date datetime="${today}">${today}</time>`);
+        return fillPostLists(dated, ctx.path, loadContent(isDev ? { drafts: true } : {}));
+      },
     },
     resolveId(id) {
       const [path, query] = id.split('?');
