@@ -261,7 +261,7 @@ export async function renderSite({ drafts } = {}) {
     pages.set(`topics/${h.tag}`, hubPage(c, md, shell, SITE, { route: `topics/${h.tag}`, kind: 'Topic', title: h.label, description: h.intro?.data.description || `Posts and short notes by Karim Rabie about ${h.label}: what he built, what broke, and what he tested.`, intro: h.intro, items: h.items }));
   }
   for (const h of c.projectHubs) {
-    pages.set(`projects/${h.slug}`, hubPage(c, md, shell, SITE, { route: `projects/${h.slug}`, kind: 'Project story', title: h.name, description: h.intro?.data.description || `The ${h.name} project told in order: each post covers one step, in the order the work happened.`, intro: h.intro, items: h.items, ordered: true }));
+    pages.set(`projects/${h.slug}`, hubPage(c, md, shell, SITE, { route: `projects/${h.slug}`, kind: 'Project story', title: h.name, description: h.intro?.data.description || `The ${h.name} project, one post per step, in the order the work happened.`, intro: h.intro, items: h.items, ordered: true }));
   }
   for (const s of c.seriesHubs) {
     pages.set(`blog/series/${s.slug}`, hubPage(c, md, shell, SITE, { route: `blog/series/${s.slug}`, kind: 'Series', title: s.name, description: `Every "${s.name}" post by Karim Rabie, in series order.`, items: s.items, ordered: true }));

@@ -80,7 +80,7 @@
       </aside>
       <main id="main" class="main">
         <p class="crumbs"><a href="../../blog/">← All posts</a></p>
-        <header class="page-head article-head"><p class="meta">Nov 2026 · 3 min read · EN</p><h1>A serverless image pipeline: presigned uploads, a queue and a dead-letter queue<span class="dot">.</span></h1><span class="bar"></span><p class="lead">How my image-processing project moves a file from the browser to CloudFront, why there is a queue in the middle, and which parts of the design I did not deploy.</p></header>
+        <header class="page-head article-head"><p class="meta">Nov 2026 · 3 min read</p><h1>A serverless image pipeline: presigned uploads, a queue and a dead-letter queue<span class="dot">.</span></h1><span class="bar"></span><p class="lead">How my image-processing project moves a file from the browser to CloudFront, why there is a queue in the middle, and which parts of the design I did not deploy.</p></header>
         <figure class="article-cover"><img src="/images/blog/serverless-image-pipeline.webp" width="1200" height="630" alt="Cover: Upload, queue, process, deliver" decoding="async" /></figure>
         <div class="prose">
 <p>My second AWS project is an event-driven image pipeline. A user uploads an image, a Lambda processes it, and the result is served through CloudFront. This post walks through the flow and the choices I made at each step.</p>
@@ -98,7 +98,7 @@
 <ul>
 <li>Customer-managed KMS keys on the buckets and the Lambda.</li>
 <li>TLS in transit and scoped IAM roles per function.</li>
-<li>CloudTrail, GuardDuty and Security Hub for audit and detection.</li>
+<li>CloudTrail for audit. GuardDuty and Security Hub are in the documented design for detection; I have not verified them in a deployment.</li>
 </ul>
 <h2>What I tested</h2>
 <p>Uploads, image processing, delivery through CloudFront, WAF blocking of representative XSS and SQL injection requests, and a direct request to the S3 bucket, which was denied.</p>
@@ -112,7 +112,7 @@
       </main>
     </div>
     <footer class="foot">
-      <a class="foot-link" href="../../portfolio/">See the DevOps Cloud portfolio →</a>
+      <a class="foot-link" href="../../portfolio/">See the projects and certifications →</a>
       <p><img src="/logo-mark.svg" width="22" height="22" alt="" /><span>© <span id="year">2026</span> Karim Rabie Eladl</span><span>·</span><a href="../../contact/">Contact</a><span>·</span><a href="https://github.com/karimrabiee/karim-cloud-devops-portfolio" target="_blank" rel="noopener noreferrer">Source</a></p>
     </footer>
   </div>
