@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1120" role="img" aria-labelledby="dt dd">
+  <title id="dt">INCIVRA architecture: application today and planned AWS target</title>
+  <desc id="dd">Top: the application as built and tested locally. The browser sends HTML and JSON requests to the API process (FastAPI with uvicorn), which reads and writes PostgreSQL through SQLAlchemy. One or more worker processes lease due checks from PostgreSQL and record results; they reach monitored sites only through the SSRF-safe transport, which connects to validated IPs only. The API never makes outbound requests. Bottom, labelled planned AWS target, not deployed: browser traffic goes through AWS WAF on an Application Load Balancer to an ECS Fargate api service; an ECS Fargate worker service checks monitored sites; both use RDS PostgreSQL. KMS provides encryption keys and CloudWatch holds metrics and alarms.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="var(--edge, #9aa2b8)"/>
+    </marker>
+  </defs>
+  <style>
+    .bg    { fill: var(--bg, #0d0e12); }
+    .h1    { font: 700 32px "DM Sans", system-ui, sans-serif; fill: var(--ink, #f1f3f9); letter-spacing: -.01em; }
+    .src   { font: 400 20px "JetBrains Mono", ui-monospace, monospace; fill: var(--muted, #9aa2b8); }
+    .band  { fill: none; stroke: var(--line, #2a2f3c); stroke-width: 2; }
+    .bandP { fill: none; stroke: var(--warn, #f0a15f); stroke-width: 2; stroke-dasharray: 10 8; }
+    .lbl   { font: 600 20px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; fill: var(--accent, #7b95ff); }
+    .lblP  { font: 600 20px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; fill: var(--warn, #f0a15f); }
+    .node  { fill: var(--surface, #15171e); stroke: var(--line-strong, #3a4050); stroke-width: 2; }
+    .nodeD { fill: var(--accent-soft, #1c2447); stroke: var(--accent, #7b95ff); stroke-width: 2; }
+    .group { fill: none; stroke: var(--line-strong, #3a4050); stroke-width: 2; stroke-dasharray: 4 6; }
+    .ext   { fill: none; stroke: var(--line-strong, #3a4050); stroke-width: 2; stroke-dasharray: 8 6; }
+    .t     { font: 600 24px "DM Sans", system-ui, sans-serif; fill: var(--ink, #f1f3f9); }
+    .s     { font: 400 20px "JetBrains Mono", ui-monospace, monospace; fill: var(--muted, #9aa2b8); }
+    .e     { font: 400 20px "JetBrains Mono", ui-monospace, monospace; fill: var(--muted, #9aa2b8); }
+    .note  { font: 400 20px "JetBrains Mono", ui-monospace, monospace; fill: var(--text, #d6dae6); }
+    .edge  { stroke: var(--edge, #9aa2b8); stroke-width: 2.5; fill: none; }
+    .by    { font: 600 20px "DM Sans", system-ui, sans-serif; fill: var(--ink, #f1f3f9); }
+  </style>
+
+  <rect class="bg" width="1400" height="1120"/>
+
+  <!-- heading -->
+  <text class="h1" x="30" y="52">INCIVRA architecture</text>
+  <text class="src" x="30" y="84">release 0.5.1</text>
+  <text class="by" x="1370" y="52" text-anchor="end">Karim Rabie</text>
+  <text class="src" x="1370" y="84" text-anchor="end">karim-cloud-devops-portfolio.pages.dev</text>
+
+  <!-- ===== band 1: application ===== -->
+  <rect class="band" x="20" y="116" width="1360" height="420" rx="16"/>
+  <text class="lbl" x="50" y="156">APPLICATION · BUILT AND TESTED LOCALLY</text>
+
+  <rect class="ext" x="50" y="196" width="220" height="110" rx="12"/>
+  <text class="t" x="74" y="244">Browser</text>
+  <text class="s" x="74" y="276">dashboard + API</text>
+
+  <rect class="node" x="370" y="196" width="320" height="110" rx="12"/>
+  <text class="t" x="394" y="244">API process</text>
+  <text class="s" x="394" y="276">FastAPI · uvicorn</text>
+
+  <rect class="nodeD" x="370" y="366" width="320" height="110" rx="12"/>
+  <text class="t" x="394" y="414">PostgreSQL</text>
+  <text class="s" x="394" y="446">the only shared state</text>
+
+  <rect class="node" x="790" y="366" width="240" height="110" rx="12"/>
+  <text class="t" x="814" y="414">Worker process</text>
+  <text class="s" x="814" y="446">1..n replicas</text>
+
+  <rect class="node" x="1070" y="366" width="290" height="110" rx="12"/>
+  <text class="t" x="1094" y="414">SSRF-safe transport</text>
+  <text class="s" x="1094" y="446">validated IPs only</text>
+
+  <rect class="ext" x="1070" y="196" width="290" height="110" rx="12"/>
+  <text class="t" x="1094" y="244">Monitored sites</text>
+  <text class="s" x="1094" y="276">HTTP(S) checks</text>
+
+  <!-- edges -->
+  <path class="edge" d="M270 251 H 364" marker-end="url(#ah)"/>
+  <text class="e" x="320" y="236" text-anchor="middle">HTML</text>
+  <text class="e" x="320" y="282" text-anchor="middle">JSON</text>
+
+  <path class="edge" d="M530 306 V 360" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text class="e" x="546" y="340">SQLAlchemy · Psycopg 3</text>
+
+  <path class="edge" d="M790 421 H 696" marker-end="url(#ah)" marker-start="url(#ah)"/>
+  <text class="e" x="740" y="406" text-anchor="middle">lease</text>
+  <text class="e" x="740" y="452" text-anchor="middle">save</text>
+
+  <path class="edge" d="M1030 421 H 1064" marker-end="url(#ah)"/>
+  <path class="edge" d="M1215 366 V 312" marker-end="url(#ah)"/>
+
+  <text class="note" x="50" y="512">The API never makes outbound requests. Only the worker does, through the SSRF-safe transport.</text>
+
+  <!-- ===== band 2: planned AWS target ===== -->
+  <rect class="bandP" x="20" y="576" width="1360" height="524" rx="16"/>
+  <text class="lblP" x="50" y="616">PLANNED AWS TARGET · NOT DEPLOYED (Terraform written, not applied)</text>
+
+  <rect class="ext" x="50" y="696" width="200" height="110" rx="12"/>
+  <text class="t" x="74" y="744">Browser</text>
+  <text class="s" x="74" y="776">users</text>
+
+  <!-- WAF attached to ALB -->
+  <rect class="node" x="320" y="696" width="120" height="110" rx="12"/>
+  <text class="t" x="344" y="744">WAF</text>
+  <text class="s" x="344" y="776">web ACL</text>
+  <rect class="node" x="440" y="696" width="200" height="110" rx="12"/>
+  <text class="t" x="464" y="744">ALB</text>
+  <text class="s" x="464" y="776">load balancer</text>
+
+  <!-- ECS Fargate group -->
+  <rect class="group" x="690" y="650" width="360" height="300" rx="14"/>
+  <text class="lbl" x="714" y="686">ECS FARGATE</text>
+  <rect class="node" x="714" y="706" width="312" height="90" rx="12"/>
+  <text class="t" x="738" y="746">api service</text>
+  <text class="s" x="738" y="776">FastAPI app</text>
+  <rect class="node" x="714" y="830" width="312" height="90" rx="12"/>
+  <text class="t" x="738" y="870">worker service</text>
+  <text class="s" x="738" y="900">no public port</text>
+
+  <rect class="nodeD" x="1120" y="706" width="240" height="90" rx="12"/>
+  <text class="t" x="1144" y="746">RDS</text>
+  <text class="s" x="1144" y="776">PostgreSQL</text>
+
+  <rect class="ext" x="1120" y="830" width="240" height="90" rx="12"/>
+  <text class="t" x="1144" y="870">Monitored sites</text>
+  <text class="s" x="1144" y="900">outbound checks</text>
+
+  <path class="edge" d="M250 751 H 314" marker-end="url(#ah)"/>
+  <path class="edge" d="M640 751 H 708" marker-end="url(#ah)"/>
+  <path class="edge" d="M1026 751 H 1114" marker-end="url(#ah)"/>
+  <path class="edge" d="M1026 860 H 1070 V 776 H 1114" marker-end="url(#ah)"/>
+  <path class="edge" d="M1026 890 H 1114" marker-end="url(#ah)"/>
+
+  <!-- shared services -->
+  <rect class="node" x="50" y="980" width="400" height="90" rx="12"/>
+  <text class="t" x="74" y="1020">KMS</text>
+  <text class="s" x="74" y="1050">encryption keys</text>
+  <rect class="node" x="480" y="980" width="400" height="90" rx="12"/>
+  <text class="t" x="504" y="1020">CloudWatch</text>
+  <text class="s" x="504" y="1050">metrics + alarms</text>
+  <text class="s" x="910" y="1020">Release flow (GitHub Actions):</text>
+  <text class="s" x="910" y="1050">plan → human approval → apply</text>
+</svg>
