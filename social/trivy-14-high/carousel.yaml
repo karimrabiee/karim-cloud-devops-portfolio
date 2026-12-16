@@ -27,13 +27,16 @@ slides:
       title: "CI · image check"
       right: "Trivy"
       lines:
-        - "# scan of the INCIVRA container image"
-        - "{err:FAIL}  14 HIGH vulnerabilities"
-        - "      every one already has a fix"
-    note: "Summary of the CI result, not the raw Trivy log."
+        - "$ trivy image --severity HIGH,CRITICAL \\"
+        - "    --ignore-unfixed --exit-code 1 incivra:ci"
+        - "incivra:ci (debian 13.8)"
+        - "{err:Total: 9} (HIGH: 9, CRITICAL: 0)"
+        - "Python (python-pkg)"
+        - "{err:Total: 5} (HIGH: 5, CRITICAL: 0)"
+    note: "From the CI log of the failed image job, Trivy 0.58.1."
     alt: >-
-      The symptom: the image check failed in CI. A terminal panel summarises the Trivy result:
-      FAIL, 14 HIGH vulnerabilities, and every one already has a fix.
+      The symptom: the image check failed in CI. The terminal shows the Trivy command and its two totals:
+      Debian OS packages, 9 HIGH; Python packages, 5 HIGH.
 
   - type: step
     figure: "9"
@@ -51,12 +54,12 @@ slides:
     figure: "5"
     figure_of: "/14"
     kicker: "Cause, part 2"
-    title: "In Python packages that came with pip"
+    title: "In packages that came with pip"
     lines:
       - "pip is needed only while the image is built."
       - "The app never uses it at run time, but it shipped anyway."
     alt: >-
-      Cause, part 2: 5 were in Python packages that came with pip. pip is needed only while the
+      Cause, part 2: 5 were in packages that came with pip and setuptools (old msgpack, setuptools and urllib3 copies). pip is needed only while the
       image is built; the app never uses it at run time, but it shipped anyway.
 
   - type: diagram

@@ -1,10 +1,10 @@
 Broke & Fixed #1: Trivy failed my container image with 14 HIGH vulnerabilities.
 
-5 of them came from a tool my app never uses at run time: pip. Every one of the 14 already had a fix.
+5 of them came from tools my app never uses at run time: pip and setuptools. Every one of the 14 already had a fix.
 
 First I split them by where they came from:
 - 9 were OS packages in the python:3.13-slim base image
-- 5 were Python packages that came with pip
+- 5 were old copies of msgpack, setuptools and urllib3 that came with the packaging tools. My own lock file already pins the fixed versions
 
 My app needs pip only while the image is built. At run time it installs nothing.
 
