@@ -83,4 +83,4 @@ I'd add the skip condition when writing the job, not after it fails. Any job tha
 
 - PR #8 and commit `5cc16d6` in [incivra-cloud-incident-intelligence](https://github.com/karimrabiee/incivra-cloud-incident-intelligence)
 - `docs/TROUBLESHOOTING.md`, entry 5
-- TODO(Karim): add the GitHub Actions docs page on `jobs.<job_id>.if` and the one on required status checks that you read
+- [Workflow syntax: `jobs.<job_id>.if`](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions), GitHub Docs

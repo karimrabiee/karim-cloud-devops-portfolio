@@ -94,4 +94,4 @@ Make long, silent steps say what they're doing. The script already prints `== $d
 
 - PR #4 and commit `8d5220f` in [incivra-cloud-incident-intelligence](https://github.com/karimrabiee/incivra-cloud-incident-intelligence)
 - `docs/TROUBLESHOOTING.md`, entry 2
-- TODO(Karim): add the Terraform docs page on the dependency lock file you read
+- [Dependency Lock File (.terraform.lock.hcl)](https://developer.hashicorp.com/terraform/language/files/dependency-lock), Terraform documentation
