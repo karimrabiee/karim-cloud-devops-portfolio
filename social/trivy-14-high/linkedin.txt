@@ -1,0 +1,23 @@
+Broke & Fixed #1: Trivy failed my container image with 14 HIGH vulnerabilities.
+
+5 of them came from a tool my app never uses at run time: pip. Every one of the 14 already had a fix.
+
+First I split them by where they came from:
+- 9 were OS packages in the python:3.13-slim base image
+- 5 were Python packages that came with pip
+
+My app needs pip only while the image is built. At run time it installs nothing.
+
+The fix, in the runtime stage of the Dockerfile:
+- apt-get upgrade to take the patched OS packages
+- pip uninstall pip setuptools wheel, from the system Python AND from the venv (miss one and the other copy stays in the image)
+
+Check: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 returned 0, and the CI image job went green.
+
+Two lessons:
+1. Don't ship tools your app doesn't use at run time.
+2. A scan can go red next week with no code change. New CVEs are published every day.
+
+How do you patch base images: apt upgrade in the Dockerfile, or a pinned digest plus scheduled rebuilds?
+
+#Docker #DevSecOps #CICD

@@ -1,0 +1,106 @@
+meta:
+  series: trick
+  series_no: 1
+  tool: Terraform
+  theme: dark
+  name: Karim Rabie
+  domain: karim-cloud-devops-portfolio.pages.dev
+  role: "Cloud & DevOps · AWS SAA · Terraform Associate"
+  url: karim-cloud-devops-portfolio.pages.dev/blog/terraform-lock-files/
+
+slides:
+  - type: cover
+    meta: "INCIVRA · 12 Dec 2026"
+    hook: "The lock file script that ==looked frozen=="
+    sub: "It was downloading about 3 GB. What I did instead, and what h1: and zh: mean."
+    alt: >-
+      Cover. Series: Trick, Terraform number 1. INCIVRA, 12 December 2026. Headline: the lock file
+      script that looked frozen. It was downloading about 3 GB. What I did instead, and what h1 and
+      zh mean.
+
+  - type: problem
+    kicker: "The symptom"
+    title: "Stuck on one line"
+    terminal:
+      title: "infra/scripts/update-locks.sh"
+      lines:
+        - "- Fetching hashicorp/aws 6.75.0"
+        - "  for linux_amd64..."
+        - "{c:# ...nothing for a long time}"
+    note: "After I interrupted it, only 1 of 3 lock files existed."
+    alt: >-
+      The symptom: the script was stuck on one line, Fetching hashicorp/aws 6.75.0 for linux_amd64,
+      with nothing printed for a long time. After interrupting it, only 1 of 3 lock files existed.
+
+  - type: step
+    kicker: "Mistake 1"
+    title: "Ctrl+Z doesn't stop a program"
+    lines:
+      - "It suspends it: the job is still there. Ctrl+C stops it."
+    code:
+      title: "shell"
+      lines:
+        - "$ jobs"
+        - "[1]+ Stopped  ./infra/scripts/update-locks.sh"
+        - "$ kill %1"
+    alt: >-
+      Mistake 1: Ctrl+Z doesn't stop a program, it suspends it and the job is still there. Ctrl+C stops it.
+      The jobs command lists the stopped script as job 1, and kill %1 ends it.
+
+  - type: step
+    figure: "~3"
+    figure_of: "GB"
+    kicker: "Why it was slow"
+    title: "5 platforms × 3 stacks, no progress bar"
+    lines:
+      - "The AWS provider is about 150 to 180 MB per platform."
+    alt: >-
+      Why it was slow: about 3 GB in total. The script locks 5 platforms in each of 3 stacks, with no
+      progress bar, and the AWS provider is about 150 to 180 MB per platform.
+
+  - type: step
+    kicker: "What I ran instead"
+    title: "CI only needs linux_amd64"
+    lines:
+      - "`init` writes the lock file for this platform. No backend, no AWS keys."
+    code:
+      title: "shell"
+      lines:
+        - "for dir in infra/bootstrap \\"
+        - "  infra/environments/dev \\"
+        - "  infra/environments/prod; do"
+        - "  terraform -chdir=\"$dir\" init \\"
+        - "    -backend=false -input=false"
+        - "done"
+    alt: >-
+      What I ran instead: CI only needs linux_amd64. A loop over the three stacks, bootstrap, dev and
+      prod, runs terraform init with -backend=false and -input=false. init writes the lock file for
+      this platform, with no backend and no AWS keys needed.
+
+  - type: step
+    kicker: "Inside .terraform.lock.hcl"
+    title: "zh: and h1: check different things"
+    lines:
+      - "`zh:` the downloaded zip, every platform (16 lines)"
+      - "`h1:` the unpacked provider, only where init ran (1)"
+      - "So a Mac can fail `validate` with a lock file in the repo."
+    alt: >-
+      Inside .terraform.lock.hcl, zh and h1 check different things. zh is the checksum of the
+      downloaded zip, for every platform. h1 is the checksum of the unpacked provider, only for the
+      platform where init ran. Each of my lock files has 16 zh lines and 1 h1 line. So a Mac can fail terraform validate even with a lock file in the repo.
+
+  - type: takeaway
+    kicker: "Check"
+    statement: "Check it the way CI runs it."
+    text: "init -lockfile=readonly, then terraform validate passed in all 3 stacks with AWS provider 6.75.0. The lock files went in with PR #4."
+    alt: >-
+      Check: run it the way CI does, with -lockfile=readonly. Then terraform validate passed in all 3
+      stacks with AWS provider 6.75.0. The lock files went in with pull request 4.
+
+  - type: end
+    cta: "Full write-up on my blog"
+    text: "The table of zh: vs h1:, and what to do on Mac, Windows and ARM."
+    alt: >-
+      Full write-up on my blog at karim-cloud-devops-portfolio.pages.dev: the table of zh versus h1,
+      and what to do on Mac, Windows and ARM. Karim Rabie, Cloud and DevOps, AWS Solutions Architect
+      Associate, Terraform Associate.
