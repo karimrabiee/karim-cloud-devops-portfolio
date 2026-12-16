@@ -3,7 +3,9 @@
 Static, multi-page site (Vite, plain HTML, CSS and JavaScript). No backend, no tracking, no third-party requests: fonts are self-hosted.
 
 ## Pages
-`/` About · `/portfolio/` · `/resume/` · `/journey/` · `/blog/` (+ 5 posts) · `/contact/` · `/terminal/` · `/infrastructure/` · `/design-system/`
+`/` About · `/portfolio/` · `/resume/` · `/journey/` · `/blog/` · `/contact/` · `/terminal/` · `/infrastructure/` · `/design-system/`
+
+Blog pages (posts, TIL, topic and project hubs, cheat sheets, `/start/`, `/feed.xml`) are built from Markdown in `content/`. How to write and publish: [docs/BLOG.md](docs/BLOG.md).
 
 The shell (profile card, sidebar, bottom navigation, footer) is identical on every page. Light theme by default, dark on the toggle. Motion can be paused, and `prefers-reduced-motion` is respected live.
 
@@ -21,7 +23,7 @@ npm run verify    # vite build + postbuild + checks
 ## Where things are
 | What | Where |
 | --- | --- |
-| Page content | `index.html` and `<page>/index.html`, `blog/<post>/index.html` |
+| Page content | `index.html` and `<page>/index.html`; blog posts in `content/` (see docs/BLOG.md) |
 | Design tokens, layout, motion | `styles.css` |
 | Behaviour (every feature checks its elements exist) | `script.js`, `public/theme-init.js` |
 | CV (one canonical file, used everywhere) | `public/Karim_Rabie_Junior_DevOps_Engineer_CV.pdf` |
