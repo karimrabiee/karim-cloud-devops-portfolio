@@ -49,6 +49,8 @@ function validateEntry(e, kind, errors) {
   if (d.og_image && !existsSync(join(ROOT, 'public', d.og_image))) err(`og_image ${d.og_image} is not in public/`);
   if (d.canonical != null && !/^https:\/\//.test(d.canonical)) err('canonical must be an absolute https URL');
   if (d.refs != null && (!Array.isArray(d.refs) || d.refs.some((r) => !r || !r.label || !/^https:\/\//.test(r.url || '')))) err('refs must be a list of { label, url } with https URLs');
+  if (d.interactive != null && typeof d.interactive !== 'boolean') err('interactive must be true or false');
+  d.interactive = d.interactive === true;
   d.draft = d.draft === true;
 }
 

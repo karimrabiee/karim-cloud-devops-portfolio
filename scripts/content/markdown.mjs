@@ -63,6 +63,31 @@ export async function createMarkdown() {
   // ::: note  ->  the site's existing highlighted note style
   md.use(container, 'note', { render: (tokens, i) => (tokens[i].nesting === 1 ? '<div class="note">\n' : '</div>\n') });
 
+  // Interactive blocks (docs/BLOG.md, "Interactive posts"). Each one is plain, readable HTML on its own;
+  // /blog-interactive.js adds the behaviour only on posts with `interactive: true`.
+  const words = (s) => s.trim().split(/\s+/).filter((w) => /^[a-z0-9-]+$/.test(w)).join(' ');
+  // ::: topics git setup        -> a block of sections that the topic chips can show or hide
+  md.use(container, 'topics', {
+    render: (tokens, i) => (tokens[i].nesting === 1 ? `<div class="ix-topic" data-topics="${escapeHtml(words(tokens[i].info.trim().slice(6)))}">\n` : '</div>\n'),
+  });
+  // ::: problem <id> <topics...> | Title with `code`   -> a collapsible card (works without JavaScript)
+  md.use(container, 'problem', {
+    validate: (params) => /^problem\s+[a-z0-9-]+[^|]*\|.+/.test(params.trim()),
+    render(tokens, i) {
+      if (tokens[i].nesting !== 1) return '</div></details>\n';
+      const m = tokens[i].info.trim().match(/^problem\s+([a-z0-9-]+)([^|]*)\|(.+)$/);
+      return `<details class="ix-card" id="problem-${m[1]}" data-topics="${escapeHtml(words(m[2]))}"><summary><span class="ix-card-title">${md.renderInline(m[3].trim())}</span></summary><div class="ix-card-body">\n`;
+    },
+  });
+  // ::: filters  (a list of "key: Label")  -> topic chips; hidden until JavaScript builds the buttons
+  md.use(container, 'filters', { render: (tokens, i) => (tokens[i].nesting === 1 ? '<div class="ix-filters" data-ix-filters hidden>\n' : '</div>\n') });
+  // ::: finder  (a list of links to problem cards)  -> a "pick a symptom" select; a list of links without JavaScript
+  md.use(container, 'finder', { render: (tokens, i) => (tokens[i].nesting === 1 ? '<div class="ix-finder" data-ix-finder>\n' : '</div>\n') });
+  // ::: checklist <key>  (a list)  -> checkboxes saved in this browser; a plain list without JavaScript
+  md.use(container, 'checklist', {
+    render: (tokens, i) => (tokens[i].nesting === 1 ? `<div class="ix-checklist" data-ix-checklist="${escapeHtml(words(tokens[i].info.trim().slice(9)) || 'list')}">\n` : '</div>\n'),
+  });
+
   // external links open in a new tab, like the rest of the site; images load lazily
   const defaultLink = md.renderer.rules.link_open || ((t, i, o, e, s) => s.renderToken(t, i, o));
   md.renderer.rules.link_open = (tokens, i, opts, env, self) => {
