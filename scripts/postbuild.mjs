@@ -25,14 +25,15 @@ writeFileSync(dist + 'feed.xml', renderFeed(loadContent(), SITE));
 writeFileSync(dist + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(dist + 'llms.txt', `# Karim Rabie
 
-> Junior DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure as code and ships it through GitHub Actions pipelines that sign in with IAM OIDC. Available for work and projects.
+> DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure with Terraform and deploys it through GitHub Actions pipelines that sign in with IAM OIDC. Open to DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, the UAE or remote.
 
 ## Pages
 - [About](${SITE}): profile, track record, areas of work
-- [Portfolio](${SITE}portfolio/): four projects with architecture diagrams, certifications and courses
+- [Portfolio](${SITE}portfolio/): five projects (one in progress), certifications and courses
 - [Resume](${SITE}resume/): experience, education, core competencies, tools
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
-- [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions OIDC, WAF testing and serverless pipelines
+- [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions, Docker and CI/CD, each with what was and was not tested
+- [INCIVRA story](${SITE}projects/incivra/): the monitoring app in progress, one post per step
 - [RSS feed](${SITE}feed.xml): every published post and TIL note
 - [Contact](${SITE}contact/)
 - [Infrastructure](${SITE}infrastructure/): how this site is delivered and how the Terraform project deploys
@@ -41,7 +42,8 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 - Certifications are verifiable on Credly: https://www.credly.com/users/karim.rabie
 - Source code: https://github.com/karimrabiee
 - CV (PDF): ${SITE}Karim_Rabie_Junior_DevOps_Engineer_CV.pdf
-- Results on the site come from a Terraform dev environment and manual builds, and are shown with their limits.
+- Results on the site come from a Terraform dev environment, manual builds and CI runs, and are shown with their limits.
+- INCIVRA (release 0.5.1) is built and tested locally and in CI. It is not deployed to AWS.
 `);
 const base = new URL(SITE).pathname; // "/karim-cloud-devops-portfolio/" on GitHub Pages, "/" on a root domain
 writeFileSync(dist + '404.html', `<!doctype html>
@@ -59,8 +61,8 @@ writeFileSync(dist + '404.html', `<!doctype html>
   <main>
     <img src="${base}logo-mark.svg" alt="" width="56" height="56" />
     <h1>404</h1>
-    <p>This page does not exist. Try the portfolio instead.</p>
-    <p><a href="${base}">Go to the portfolio</a></p>
+    <p>This page does not exist, or it has moved.</p>
+    <p class="links"><a href="${base}">Home</a><a href="${base}portfolio/">Projects</a><a href="${base}blog/">Blog</a></p>
   </main>
 </body>
 </html>

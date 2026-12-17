@@ -23,7 +23,7 @@
   <meta property="og:image" content="%VITE_SITE_URL%images/blog/console-before-terraform.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Karim Rabie, Junior DevOps Engineer: AWS, Terraform and CI/CD" />
+  <meta property="og:image:alt" content="Karim Rabie, DevOps and Cloud Engineer: AWS, Terraform and CI/CD" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Why I build in the AWS Console before I write Terraform | Karim Rabie" />
   <meta name="twitter:description" content="A two-step habit from my Nimbus Store project: build the design by hand first, then rebuild it as modules. What the first step teaches that the second cannot." />
@@ -57,7 +57,7 @@
     <header class="top" id="top">
       <div class="who">
         <a class="avatar-link" href="../../" aria-label="Karim Rabie, home"><img class="avatar" src="/images/karim-avatar-160.webp" width="80" height="80" alt="Karim Rabie" /></a>
-        <div><p class="name"><b>Karim</b> Rabie</p><p class="role">Junior DevOps Engineer</p></div>
+        <div><p class="name"><b>Karim</b> Rabie</p><p class="role">DevOps &amp; Cloud Engineer</p></div>
       </div>
       <div class="avail">
         <p class="label">Availability</p>
@@ -80,11 +80,11 @@
       </aside>
       <main id="main" class="main">
         <p class="crumbs"><a href="../../blog/">← All posts</a></p>
-        <header class="page-head article-head"><p class="meta">Nov 2026 · 3 min read · EN</p><h1>Why I build in the AWS Console before I write Terraform<span class="dot">.</span></h1><span class="bar"></span><p class="lead">A two-step habit from my Nimbus Store project: build the design by hand first, then rebuild it as modules. What the first step teaches that the second cannot.</p></header>
+        <header class="page-head article-head"><p class="meta">Nov 2026 · 3 min read</p><h1>Why I build in the AWS Console before I write Terraform<span class="dot">.</span></h1><span class="bar"></span><p class="lead">A two-step habit from my Nimbus Store project: build the design by hand first, then rebuild it as modules. What the first step teaches that the second cannot.</p></header>
         <figure class="article-cover"><img src="/images/blog/console-before-terraform.webp" width="1200" height="630" alt="Cover: Console first, then Terraform" decoding="async" /></figure>
         <div class="prose">
 <p>When I started Nimbus Store, my 3-tier AWS project, I did not open an editor. I opened the AWS Console and built the whole environment by hand: the VPC, public and private subnets in two Availability Zones, a load balancer, an Auto Scaling group, an RDS database, and the security groups between them.</p>
-<p>Only after it worked did I rebuild the same design as eight reusable Terraform modules, with separate dev and prod configurations. I still think this order is the right one for someone at my level, and I want to explain why.</p>
+<p>Only after it worked did I rebuild the same design as eight reusable Terraform modules, with separate dev and prod configurations. I still think this order is the right one, and I want to explain why.</p>
 <h2>What the Console teaches that code does not</h2>
 <p>Terraform describes a result. It does not tell you what you are missing. If I write a security group rule from memory, the plan will happily apply it. In the Console I see the load balancer fail its health checks because the app security group does not allow traffic from the load balancer security group, and I learn the dependency by fixing it.</p>
 <ul>
@@ -103,11 +103,11 @@
 </div>
         <ul class="tag-list"><li>Terraform</li><li>AWS</li><li>Learning</li></ul>
         <div class="article-foot"><a class="text-link" href="../../blog/">← Back to all posts</a><button class="chip" type="button" data-copy-url><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10v10H9zM5 15V5h10"/></svg> Copy link</button><a class="text-link" href="../../portfolio/">See the projects →</a></div>
-        <section class="sec"><h2 class="sec-title">Keep reading</h2><ul class="writing-list"><li><time datetime="2026-11-29">Nov 2026</time><a href="../../blog/github-actions-oidc-aws/">GitHub Actions to AWS without access keys</a></li><li><time datetime="2026-11-29">Nov 2026</time><a href="../../blog/waf-block-count/">A WAF block count is not a measure of accuracy</a></li></ul></section>
+        <section class="sec"><h2 class="sec-title">Keep reading</h2><ul class="writing-list"><!-- posts:latest n=2 --><!-- /posts --></ul></section>
       </main>
     </div>
     <footer class="foot">
-      <a class="foot-link" href="../../portfolio/">See the DevOps Cloud portfolio →</a>
+      <a class="foot-link" href="../../portfolio/">See the projects and certifications →</a>
       <p><img src="/logo-mark.svg" width="22" height="22" alt="" /><span>© <span id="year">2026</span> Karim Rabie Eladl</span><span>·</span><a href="../../contact/">Contact</a><span>·</span><a href="https://github.com/karimrabiee/karim-cloud-devops-portfolio" target="_blank" rel="noopener noreferrer">Source</a></p>
     </footer>
   </div>

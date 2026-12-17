@@ -75,7 +75,7 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <meta property="og:image" content="${img}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${esc(imageAlt || 'Karim Rabie, Junior DevOps Engineer: AWS, Terraform and CI/CD')}" />
+  <meta property="og:image:alt" content="${esc(imageAlt || 'Karim Rabie, DevOps and Cloud Engineer: AWS, Terraform and CI/CD')}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(fullTitle)}" />
   <meta name="twitter:description" content="${esc(description)}" />
@@ -182,7 +182,7 @@ function blogIndex(c, shell, SITE) {
   // title and description kept from the original hand-written blog index
   const description = 'Field notes from Karim Rabie on AWS, Terraform, GitHub Actions OIDC, WAF testing and serverless pipelines. Each post explains one decision and its limits.';
   return page(shell, SITE, {
-    route: 'blog', title: 'Blog', fullTitle: 'Blog | Karim Rabie, Junior DevOps Engineer', description,
+    route: 'blog', title: 'Blog', fullTitle: 'Blog | Karim Rabie, DevOps and Cloud Engineer', description,
     jsonld: [breadcrumbs(SITE, [['Blog', 'blog']])],
     main: (R) => `<main id="main" class="main">
         <header class="page-head"><h1>Blog<span class="dot">.</span></h1><span class="bar"></span><p class="lead">Field notes from my AWS, Terraform and CI/CD projects. Each post explains one decision and its limits.</p></header>
@@ -261,7 +261,7 @@ export async function renderSite({ drafts } = {}) {
     pages.set(`topics/${h.tag}`, hubPage(c, md, shell, SITE, { route: `topics/${h.tag}`, kind: 'Topic', title: h.label, description: h.intro?.data.description || `Posts and short notes by Karim Rabie about ${h.label}: what he built, what broke, and what he tested.`, intro: h.intro, items: h.items }));
   }
   for (const h of c.projectHubs) {
-    pages.set(`projects/${h.slug}`, hubPage(c, md, shell, SITE, { route: `projects/${h.slug}`, kind: 'Project story', title: h.name, description: h.intro?.data.description || `The ${h.name} project told in order: each post covers one step, in the order the work happened.`, intro: h.intro, items: h.items, ordered: true }));
+    pages.set(`projects/${h.slug}`, hubPage(c, md, shell, SITE, { route: `projects/${h.slug}`, kind: 'Project story', title: h.name, description: h.intro?.data.description || `The ${h.name} project, one post per step, in the order the work happened.`, intro: h.intro, items: h.items, ordered: true }));
   }
   for (const s of c.seriesHubs) {
     pages.set(`blog/series/${s.slug}`, hubPage(c, md, shell, SITE, { route: `blog/series/${s.slug}`, kind: 'Series', title: s.name, description: `Every "${s.name}" post by Karim Rabie, in series order.`, items: s.items, ordered: true }));

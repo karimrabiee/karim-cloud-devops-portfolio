@@ -11,6 +11,13 @@ const store = {
 const motionOn = () => root.dataset.motion !== 'off';
 const ROOT = root.dataset.root || '';
 
+/* ---------- published posts, from posts.json (written at build time from content/, same origin) ---------- */
+let postsPromise = null;
+const loadPosts = () => (postsPromise ??= fetch(ROOT + 'posts.json', { credentials: 'same-origin' })
+  .then((r) => (r.ok ? r.json() : { posts: [] }))
+  .then((d) => (Array.isArray(d.posts) ? d.posts : []))
+  .catch(() => []));
+
 /* ---------- theme ---------- */
 const themeButtons = $$('.theme-btn');
 function syncTheme() {
@@ -354,16 +361,16 @@ if (palette) {
     ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Blog', 'blog/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
       .map(([label, path]) => ({ group: 'Page', label, run: () => go(path) })),
     { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('portfolio/#project-nimbus') },
+    { group: 'Project', label: 'INCIVRA: monitoring app, the story so far', run: () => go('projects/incivra/') },
     { group: 'Project', label: 'Image processing pipeline: diagrams', run: () => go('portfolio/#project-pipeline') },
     { group: 'Section', label: 'Skills and tools', run: () => go('resume/#tools') },
     { group: 'Section', label: 'Certifications', run: () => go('resume/#education') },
     { group: 'Section', label: 'How my deployments work', run: () => go('infrastructure/#workflow') },
-    { group: 'Post', label: 'Console first, then Terraform', run: () => go('blog/console-before-terraform/') },
-    { group: 'Post', label: 'GitHub Actions to AWS without access keys', run: () => go('blog/github-actions-oidc-aws/') },
     { group: 'Action', label: 'Download CV (PDF)', run: () => { const a = document.createElement('a'); a.href = CV; a.download = ''; document.body.append(a); a.click(); a.remove(); toast('Downloading the CV'); } },
     { group: 'Action', label: 'Copy email address', run: copyEmail },
     { group: 'Action', label: 'Switch color theme', run: () => toggleTheme() },
     { group: 'Action', label: 'Pause or play motion', run: () => (motionButton ? motionButton.click() : toast('Motion controls are on the About and Infrastructure pages')) },
+    { group: 'Repository', label: 'INCIVRA (website and API monitoring)', run: ext('https://github.com/karimrabiee/incivra-cloud-incident-intelligence') },
     { group: 'Repository', label: 'Nimbus Store (3-tier AWS app)', run: ext('https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture') },
     { group: 'Repository', label: 'Secure image processing pipeline', run: ext('https://github.com/karimrabiee/global-secure-image-processing-pipeline') },
     { group: 'Repository', label: 'Secure enterprise network (CCNA)', run: ext('https://github.com/karimrabiee/Secure-Enterprise-Network-CCNA') },
@@ -372,6 +379,17 @@ if (palette) {
     { group: 'Link', label: 'LinkedIn', run: ext('https://www.linkedin.com/in/karim-rabiee/') },
     { group: 'Link', label: 'Credly badges', run: ext('https://www.credly.com/users/karim.rabie') },
   ];
+  // every published post, newest first: fetched the first time the palette opens
+  let postsAdded = false;
+  const addPosts = () => {
+    if (postsAdded) return;
+    postsAdded = true;
+    loadPosts().then((posts) => {
+      const at = commands.findIndex((c) => c.group === 'Action');
+      commands.splice(at < 0 ? commands.length : at, 0, ...posts.map((p) => ({ group: p.kind === 'til' ? 'TIL' : 'Post', label: p.title, run: () => go(p.url) })));
+      if (palette.open) render();
+    });
+  };
   let shown = [], active = 0;
   const render = () => {
     const q = input.value.trim().toLowerCase();
@@ -395,7 +413,7 @@ if (palette) {
     document.getElementById('pal-' + active)?.scrollIntoView({ block: 'nearest' });
   };
   function choose(i) { const c = shown[i]; if (!c) return; palette.close(); setTimeout(c.run, 30); }
-  const openPalette = () => { if (palette.open) return; input.value = ''; active = 0; render(); palette.showModal(); input.focus(); };
+  const openPalette = () => { if (palette.open) return; addPosts(); input.value = ''; active = 0; render(); palette.showModal(); input.focus(); };
   input.addEventListener('input', () => { active = 0; render(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % Math.max(shown.length, 1); mark(); }
@@ -418,9 +436,12 @@ if (termOut) {
   let hIndex = 0;
   const outputs = {
     help: ['Commands: help, whoami, projects, blog, skills, certs, experience, contact, cv, ls, neofetch, date, theme, clear'],
-    whoami: ['Karim Rabie Eladl, junior DevOps engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Available for work and projects. Looking for junior DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, hybrid or remote. Open to relocation.'],
+    whoami: ['Karim Rabie Eladl, DevOps and cloud engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Available for work and projects. Looking for DevOps, cloud and cloud operations roles in Egypt and the Gulf, hybrid or remote. Open to relocation.'],
     projects: [
-      'Nimbus Store: secure Multi-AZ 3-tier web app on AWS (Terraform, GitHub Actions, OIDC)',
+      'INCIVRA: website and API monitoring app, in progress (FastAPI, PostgreSQL, Docker, Terraform, GitHub Actions)',
+      '  Release 0.5.1, built and tested locally and in CI. Not deployed to AWS yet.',
+      '  https://github.com/karimrabiee/incivra-cloud-incident-intelligence',
+      'Nimbus Store: secure 3-tier web app across two Availability Zones on AWS (Terraform, GitHub Actions, OIDC)',
       '  https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture',
       'Secure image processing pipeline (Lambda, S3, SQS, DynamoDB, CloudFront)',
       '  https://github.com/karimrabiee/global-secure-image-processing-pipeline',
@@ -431,18 +452,17 @@ if (termOut) {
     ],
     skills: ['Built in projects: Terraform, GitHub Actions, IAM OIDC, AWS (VPC, EC2, ALB, RDS, S3, Lambda, SQS, DynamoDB, CloudFront), WAF, KMS, Secrets Manager, CloudWatch, CloudTrail, Python, Bash.', 'Learned in courses and labs: Docker, Kubernetes fundamentals, Linux, Cisco networking.'],
     certs: ['AWS Certified Solutions Architect – Associate (SAA-C03), Sep 2026 to Sep 2029', '  https://www.credly.com/earner/earned/badge/1cdb1e21-054e-4958-8b5a-5cb115b66817', 'HashiCorp Certified: Terraform Associate (004), Sep 2026 to Sep 2028', '  https://www.credly.com/earner/earned/badge/8a81ca74-819c-4c95-953c-4701a9d97988'],
-    experience: ['Freelance web developer and website operations, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) WordPress sites for clients in Riyadh and Jeddah: DNS, SSL renewal, backups and rollback.', 'No full-time DevOps role yet. The cloud projects are independent work.'],
+    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) business websites for clients in Riyadh and Jeddah: DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
     contact: ['Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/karim-rabiee/', 'GitHub: https://github.com/karimrabiee'],
-    blog: ['Console first, then Terraform', 'GitHub Actions to AWS without access keys', 'A WAF block count is not a measure of accuracy', 'Dev is single-AZ, prod is Multi-AZ', 'A serverless image pipeline', 'Read them at ' + new URL(ROOT + 'blog/', location.href).href],
     ls: ['projects/  certs/  courses/  blog/  resume.pdf  README.md', 'Try: projects, blog, certs, experience, neofetch'],
     date: [new Date().toString()],
     neofetch: [
       '        .--.          karim@cloud',
       '     .-(    ).        -----------',
-      '    (___.__)__)       Role: Junior DevOps Engineer',
+      '    (___.__)__)       Role: DevOps and Cloud Engineer',
       '                      Location: Mansoura, Egypt',
       '   AWS | Terraform    Certs: AWS SAA, Terraform Associate',
-      '   GitHub Actions     Projects: 4, with diagrams',
+      '   GitHub Actions     Projects: 5, on GitHub',
       '                      Shell: this page',
       '                      Status: open to work',
     ],
@@ -473,6 +493,13 @@ if (termOut) {
     if (cmd === 'clear') { termOut.replaceChildren(); return; }
     if (cmd === 'theme') { themeButton?.click(); print(['Theme switched.']); return; }
     if (cmd.startsWith('sudo')) { print(outputs.sudo); return; }
+    if (cmd === 'blog') {
+      loadPosts().then((posts) => print([
+        ...(posts.length ? posts.map((p) => `${p.month}  ${p.title}`) : ['Could not load the post list.']),
+        'Read them at ' + new URL(ROOT + 'blog/', location.href).href,
+      ]));
+      return;
+    }
     if (outputs[cmd]) { print(outputs[cmd]); return; }
     print(['command not found: ' + cmd + '. Type help for the list.'], 'dim');
   };
@@ -601,6 +628,15 @@ if (blogList) {
   };
   input?.addEventListener('input', run);
   chips.forEach((c) => c.addEventListener('click', () => { cat = c.dataset.cat; chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c))); run(); }));
+}
+
+/* ---------- code blocks and tables that scroll sideways can be reached and scrolled with the keyboard ---------- */
+const scrollables = $$('.prose pre, .prose .table-wrap');
+if (scrollables.length) {
+  const mark = () => scrollables.forEach((el) => {
+    if (el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0; else el.removeAttribute('tabindex');
+  });
+  mark(); addEventListener('resize', mark, { passive: true });
 }
 
 /* ---------- year in the footer ---------- */

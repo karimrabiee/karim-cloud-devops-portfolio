@@ -11,7 +11,7 @@ const SITE = (process.env.VITE_SITE_URL || readFileSync(root + '.env', 'utf8').m
 const errors = [];
 const fail = (m) => errors.push(m);
 
-const required = ['robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'site.webmanifest', '404.html', 'favicon.svg', 'logo-mark.svg', 'og-image.png', 'apple-touch-icon.png',
+const required = ['robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'posts.json', 'site.webmanifest', '404.html', 'favicon.svg', 'logo-mark.svg', 'og-image.png', 'apple-touch-icon.png',
   'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', 'fonts/Poppins-Regular.woff', 'fonts/DMSans-Var.woff', 'fonts/Mono-Regular.woff',
   'images/karim-avatar-160.webp', 'images/badges/aws-saa.webp', 'images/badges/terraform-associate.webp', 'images/badges/aws-cloud-quest.webp', 'images/badges/isc2-candidate.webp', 'images/certs/aws-saa.webp', 'images/certs/terraform-associate.webp', 'images/certs/kodekloud-github-actions.webp', 'images/certs/kodekloud-kubernetes.webp', 'images/certs/kodekloud-docker.webp', 'images/certs/maharatech-cybersecurity.webp', 'images/nimbus-final.webp', 'images/nimbus-initial.webp', 'images/pipeline-solution.webp', 'images/network-topology.webp',
   ...routes.map((r) => (r ? `${r}/index.html` : 'index.html'))];
@@ -19,6 +19,12 @@ required.forEach((f) => { if (!existsSync(dist + f)) fail(`missing in dist: ${f}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 
 const sitemap = readFileSync(dist + 'sitemap.xml', 'utf8');
+// posts.json feeds the search palette and the terminal: every entry must point at a built page
+try {
+  const { posts } = JSON.parse(readFileSync(dist + 'posts.json', 'utf8'));
+  if (!Array.isArray(posts) || !posts.length) fail('posts.json has no posts');
+  else posts.forEach((p) => { if (!p.title || !existsSync(dist + p.url + 'index.html')) fail(`posts.json: ${p.url} is not a built page`); });
+} catch (e) { fail(`posts.json is not valid JSON: ${e.message}`); }
 if (!readFileSync(dist + 'robots.txt', 'utf8').includes(`${SITE}sitemap.xml`)) fail('robots.txt does not point at the sitemap');
 let largest = 0;
 for (const route of routes) {
