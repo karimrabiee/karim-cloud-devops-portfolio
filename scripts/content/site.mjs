@@ -75,7 +75,7 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <meta property="og:image" content="${img}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="${esc(imageAlt || 'Karim Rabie, Junior DevOps Engineer: AWS, Terraform and CI/CD')}" />
+  <meta property="og:image:alt" content="${esc(imageAlt || 'Karim Rabie, DevOps and Cloud Engineer: AWS, Terraform and CI/CD')}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(fullTitle)}" />
   <meta name="twitter:description" content="${esc(description)}" />
@@ -182,7 +182,7 @@ function blogIndex(c, shell, SITE) {
   // title and description kept from the original hand-written blog index
   const description = 'Field notes from Karim Rabie on AWS, Terraform, GitHub Actions OIDC, WAF testing and serverless pipelines. Each post explains one decision and its limits.';
   return page(shell, SITE, {
-    route: 'blog', title: 'Blog', fullTitle: 'Blog | Karim Rabie, Junior DevOps Engineer', description,
+    route: 'blog', title: 'Blog', fullTitle: 'Blog | Karim Rabie, DevOps and Cloud Engineer', description,
     jsonld: [breadcrumbs(SITE, [['Blog', 'blog']])],
     main: (R) => `<main id="main" class="main">
         <header class="page-head"><h1>Blog<span class="dot">.</span></h1><span class="bar"></span><p class="lead">Field notes from my AWS, Terraform and CI/CD projects. Each post explains one decision and its limits.</p></header>

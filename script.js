@@ -436,7 +436,7 @@ if (termOut) {
   let hIndex = 0;
   const outputs = {
     help: ['Commands: help, whoami, projects, blog, skills, certs, experience, contact, cv, ls, neofetch, date, theme, clear'],
-    whoami: ['Karim Rabie Eladl, junior DevOps engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Available for work and projects. Looking for junior DevOps, cloud and cloud operations roles in Egypt and the Gulf, hybrid or remote. Open to relocation.'],
+    whoami: ['Karim Rabie Eladl, DevOps and cloud engineer in Mansoura, Egypt.', 'AWS Certified Solutions Architect – Associate and HashiCorp Certified: Terraform Associate.', 'Available for work and projects. Looking for DevOps, cloud and cloud operations roles in Egypt and the Gulf, hybrid or remote. Open to relocation.'],
     projects: [
       'INCIVRA: website and API monitoring app, in progress (FastAPI, PostgreSQL, Docker, Terraform, GitHub Actions)',
       '  Release 0.5.1, built and tested locally and in CI. Not deployed to AWS yet.',
@@ -452,14 +452,14 @@ if (termOut) {
     ],
     skills: ['Built in projects: Terraform, GitHub Actions, IAM OIDC, AWS (VPC, EC2, ALB, RDS, S3, Lambda, SQS, DynamoDB, CloudFront), WAF, KMS, Secrets Manager, CloudWatch, CloudTrail, Python, Bash.', 'Learned in courses and labs: Docker, Kubernetes fundamentals, Linux, Cisco networking.'],
     certs: ['AWS Certified Solutions Architect – Associate (SAA-C03), Sep 2026 to Sep 2029', '  https://www.credly.com/earner/earned/badge/1cdb1e21-054e-4958-8b5a-5cb115b66817', 'HashiCorp Certified: Terraform Associate (004), Sep 2026 to Sep 2028', '  https://www.credly.com/earner/earned/badge/8a81ca74-819c-4c95-953c-4701a9d97988'],
-    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) business websites for clients in Riyadh and Jeddah: DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'No full-time DevOps role yet. The cloud projects are my own work, with public repositories.'],
+    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) business websites for clients in Riyadh and Jeddah: DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
     contact: ['Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/karim-rabiee/', 'GitHub: https://github.com/karimrabiee'],
     ls: ['projects/  certs/  courses/  blog/  resume.pdf  README.md', 'Try: projects, blog, certs, experience, neofetch'],
     date: [new Date().toString()],
     neofetch: [
       '        .--.          karim@cloud',
       '     .-(    ).        -----------',
-      '    (___.__)__)       Role: Junior DevOps Engineer',
+      '    (___.__)__)       Role: DevOps and Cloud Engineer',
       '                      Location: Mansoura, Egypt',
       '   AWS | Terraform    Certs: AWS SAA, Terraform Associate',
       '   GitHub Actions     Projects: 5, on GitHub',

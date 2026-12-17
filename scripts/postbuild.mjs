@@ -25,7 +25,7 @@ writeFileSync(dist + 'feed.xml', renderFeed(loadContent(), SITE));
 writeFileSync(dist + 'robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(dist + 'llms.txt', `# Karim Rabie
 
-> Junior DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure with Terraform and deploys it through GitHub Actions pipelines that sign in with IAM OIDC. Open to junior DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, the UAE or remote.
+> DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure with Terraform and deploys it through GitHub Actions pipelines that sign in with IAM OIDC. Open to DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, the UAE or remote.
 
 ## Pages
 - [About](${SITE}): profile, track record, areas of work

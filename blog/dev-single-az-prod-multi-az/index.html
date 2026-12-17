@@ -23,7 +23,7 @@
   <meta property="og:image" content="%VITE_SITE_URL%images/blog/dev-single-az-prod-multi-az.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Karim Rabie, Junior DevOps Engineer: AWS, Terraform and CI/CD" />
+  <meta property="og:image:alt" content="Karim Rabie, DevOps and Cloud Engineer: AWS, Terraform and CI/CD" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dev is single-AZ, prod is Multi-AZ: labelling what I actually tested | Karim Rabie" />
   <meta name="twitter:description" content="My architecture diagram has solid and dashed boxes on purpose. A short note on what runs in dev, what only exists in the prod configuration, and what I verified." />
@@ -57,7 +57,7 @@
     <header class="top" id="top">
       <div class="who">
         <a class="avatar-link" href="../../" aria-label="Karim Rabie, home"><img class="avatar" src="/images/karim-avatar-160.webp" width="80" height="80" alt="Karim Rabie" /></a>
-        <div><p class="name"><b>Karim</b> Rabie</p><p class="role">Junior DevOps Engineer</p></div>
+        <div><p class="name"><b>Karim</b> Rabie</p><p class="role">DevOps &amp; Cloud Engineer</p></div>
       </div>
       <div class="avail">
         <p class="label">Availability</p>
@@ -98,7 +98,7 @@
 </ul>
 <p>So I can say that the compute tier is spread across two zones in dev, and that I saw a Multi-AZ database fail over once in a manual build. I cannot say that the deployed dev stack survives the loss of a zone, because its database is single-AZ.</p>
 <blockquote>If a box is dashed on the diagram, I have not deployed it.</blockquote>
-<h2>Why it matters for a junior engineer</h2>
+<h2>Why it matters</h2>
 <p>Hiring managers and senior engineers read diagrams quickly. A clear boundary between "designed" and "tested" is more useful to them than a longer list of services. It also keeps me honest when I plan the next step, which is to run the prod configuration and measure the failover again.</p>
 </div>
         <ul class="tag-list"><li>RDS</li><li>Availability Zones</li><li>Terraform</li></ul>
