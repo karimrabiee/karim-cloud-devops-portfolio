@@ -43,7 +43,7 @@ function loadShell() {
 }
 
 /** One full HTML document in the site's shell. */
-function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, type = 'website', image, imageAlt, jsonld = [], main, canonical, noindex }) {
+function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, type = 'website', image, imageAlt, jsonld = [], main, canonical, noindex, interactive }) {
   const R = depthPrefix(route);
   const url = SITE + route + '/';
   const img = SITE + (image || DEFAULT_OG).replace(/^\//, '');
@@ -92,7 +92,7 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/content.css" />
   <link rel="stylesheet" href="/code-theme.css" />
-${jsonld.map((o) => `  <script type="application/ld+json">${json(o)}</script>`).join('\n')}
+${interactive ? '  <link rel="stylesheet" href="/blog-interactive.css" />\n  <script type="module" src="/blog-interactive.js"></script>\n' : ''}${jsonld.map((o) => `  <script type="application/ld+json">${json(o)}</script>`).join('\n')}
 </head>
 ${markNav(shell.before)}${main(R)}${markNav(shell.after)}`;
 }
@@ -159,11 +159,11 @@ function entryPage(e, c, md, shell, SITE) {
   ];
   return page(shell, SITE, {
     route: e.route, title: d.title, description: d.description, type: 'article', image, imageAlt: d.title, jsonld, canonical: d.canonical,
-    noindex: d.draft,
+    noindex: d.draft, interactive: d.interactive,
     main: (R) => `<main id="main" class="main">
         <p class="crumbs"><a href="${R}${parent[1]}/">← ${isPost ? 'All posts' : 'All TIL notes'}</a></p>
         <header class="page-head article-head">${d.draft ? '<p class="draft-flag">Draft: not published</p>' : ''}${d.series ? `<p class="series-label"><a href="${R}blog/series/${slugify(d.series)}/">${esc(seriesLabel(e))}</a></p>` : isPost ? '' : '<p class="series-label">TIL</p>'}<p class="meta">${entryMeta(e)}</p><h1>${withDot(d.title)}</h1><span class="bar"></span><p class="lead">${esc(d.description)}</p></header>
-        <div class="prose">
+        <div class="prose${d.interactive ? ' ix' : ''}">
 ${body}</div>
         ${d.refs?.length ? `<section class="post-refs" aria-label="Sources"><p class="label">Commits and pull requests</p><ul>${d.refs.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)}</a></li>`).join('')}</ul></section>` : ''}
         ${tagLinks(d.tags, R)}

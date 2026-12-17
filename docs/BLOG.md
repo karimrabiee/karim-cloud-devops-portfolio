@@ -48,6 +48,7 @@ series_no: 1                  # required when series is set; unique inside the s
 project: incivra              # optional: incivra or nimbus
 tags: [terraform, ci-cd]      # required: 1 to 3 tags from the list below
 og_image: /images/blog/<slug>.png  # optional: 1200x630 in public/; default is the site card
+interactive: true             # optional: topic chips, problem cards, copy buttons (see below)
 canonical: https://...        # optional: only if the post was first published elsewhere
 refs:                         # optional: commits / PRs that prove the work
   - label: "PR #7: commit .terraform.lock.hcl"
@@ -112,6 +113,45 @@ Evidence box (every post should have one):
 Highlighted note: `::: note` ... `:::`. Images: put them in `public/images/blog/` and write
 `![Clear alt text](/images/blog/file.webp)`. Headings `##` and `###` get a `#` link automatically.
 
+### Interactive posts
+
+Add `interactive: true` to the frontmatter of a long guide. Only those pages load
+`/blog-interactive.js` and `/blog-interactive.css` (same origin, so the CSP still holds), and every
+code block gets a **Copy** button. Each block below is plain HTML that reads fine without JavaScript.
+
+````markdown
+::: filters
+- git: Everyday Git
+- actions: GitHub Actions
+:::
+
+::: topics git
+## A section the "Everyday Git" chip keeps visible
+:::
+
+::: problem head-ref git | `gh pr create`: "Head ref must be a branch"
+**Symptom** ... **Cause** ... **Fix** ... **Now** ...
+:::
+
+::: finder
+- [`gh pr create`: "Head ref must be a branch"](#problem-head-ref)
+:::
+
+::: checklist before-pr
+- `git status -sb` shows the right branch.
+:::
+````
+
+| Block | Without JavaScript | With JavaScript |
+| --- | --- | --- |
+| `filters` (list of `key: Label`) | hidden | topic chips that show only matching `topics` blocks and `problem` cards |
+| `topics <keys>` | a normal section | shown or hidden by the chips |
+| `problem <id> <keys> \| Title` | a native `<details>` card, id `problem-<id>` | same, opened by the finder or a `#problem-<id>` link |
+| `finder` (list of links to cards) | a list of links | a "What do you see?" select that opens the card |
+| `checklist <key>` (a list) | a list | checkboxes saved in `localStorage` for this page |
+
+Keys are lowercase words with dashes. Keep the chips to 4-6 topics.
+
 Not allowed (the build check fails): inline `style="..."`, external fonts or scripts, the word
 TODO in published text, a second `# h1`.
 
@@ -159,6 +199,7 @@ To fix a typo after publishing: edit, set `updated`, same flow.
 | Page templates, JSON-LD (`BlogPosting`, `BreadcrumbList`, `CollectionPage`), RSS | `scripts/content/site.mjs` |
 | Serves generated pages to Vite (build and dev) without writing files | `scripts/content/vite-plugin.mjs` |
 | Styles for blog parts only (evidence box, series label, previous/next...) | `content.css` |
+| Interactive posts only (chips, cards, finder, copy, checklist) | `blog-interactive.js`, `blog-interactive.css` |
 | Sitemap with per-URL `lastmod`, `feed.xml` | `scripts/postbuild.mjs` |
 
 The page shell (header, sidebar, footer, dialogs) is copied at build time from

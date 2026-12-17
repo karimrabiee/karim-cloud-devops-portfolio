@@ -1,0 +1,15 @@
+gh pr create failed with "Head ref must be a branch". I ran it again and got the same error. My branch was never pushed, so GitHub had nothing to open a pull request from.
+
+I wrote up the Git and GitHub habits I use on my INCIVRA project, and the 7 real errors behind them. A few:
+
+- git status -sb before every PR. No "...origin/<branch>" means GitHub doesn't have the branch yet.
+- git check-ignore -v .env proves a file is ignored. A file Git already tracks is never reported: .gitignore doesn't apply to it.
+- "Closes #18" only closes the issue when the PR targets the default branch. Into my release branch I write "Refs #7".
+- A CI job skipped until AWS exists is not a passed job. It means "not tested".
+- Windows PowerShell 5.1 Tee-Object writes UTF-16, and Git shows those logs as binary.
+
+The post has a symptom finder, copy buttons and my pre-PR checklist.
+
+Which Git habit saved you the most time on a team project?
+
+#Git #GitHubActions #DevOps

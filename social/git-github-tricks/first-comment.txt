@@ -1,0 +1,2 @@
+Full write-up, with the exact error messages and the commands I tested: https://karim-cloud-devops-portfolio.pages.dev/blog/git-github-tricks/
+The pull requests are in github.com/karimrabiee/incivra-cloud-incident-intelligence (#4, #8, #11, #14, #19).
