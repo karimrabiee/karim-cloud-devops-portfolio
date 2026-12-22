@@ -1,6 +1,6 @@
 ---
 title: "Pinning GitHub Actions to commit SHAs to protect my AWS deploy pipeline"
-description: "A tag like @v4 can be moved to new code. I pinned 19 actions, found a gap in my own linter config, and made CI enforce it."
+description: "No AWS keys in my pipeline, yet a moved tag could still reach AWS. I pinned 19 actions to SHAs, made CI enforce it, and kept IAM limits behind it."
 date_happened: 2026-12-22
 date_published: 2026-12-22
 updated: 2026-12-22
@@ -17,13 +17,15 @@ refs:
 draft: false
 ---
 
-**TL;DR:** The deploy pipeline of INCIVRA, my uptime and incident monitor, signs in to AWS through OIDC. Its four workflow files referenced every action by a tag like `@v4`, and my own zizmor config allowed that. I pinned all 19 references to full commit SHAs, removed the exceptions from the config, broke one line on purpose to watch the check fail, and made the check required on `main`.
+**TL;DR:** You can review all of your own code and keep no AWS keys anywhere, and your CI/CD pipeline can still hand AWS access to code you never read. In INCIVRA, my uptime and incident monitor, every GitHub Action was referenced by a tag like `@v4`, and a tag can be moved. I pinned all 19 references to full commit SHAs, made CI fail on any new tag, and kept the IAM limits that decide how much a bad action could do.
 
 ## Context
 
-INCIVRA runs on AWS: ECS Fargate, RDS PostgreSQL and an ALB, all in Terraform. Deployments go through GitHub Actions: tests, then `terraform plan`, then a manual approval, then `apply`. The workflows have no AWS keys. A job gets short-lived credentials through GitHub OIDC and `aws-actions/configure-aws-credentials`.
+INCIVRA runs on AWS: ECS Fargate, RDS PostgreSQL and an ALB, all in Terraform. Deployments go through GitHub Actions: tests, then `terraform plan`, then a manual approval, then `apply`.
 
-Four workflow files, six external actions from three publishers, 19 `uses:` lines. All of them looked like this:
+I had done the usual things. The code is reviewed and tested. The workflows hold no AWS access keys: a job signs in to AWS through GitHub OIDC with `aws-actions/configure-aws-credentials`. It is easy to stop there and think the pipeline is safe.
+
+But my workflows also run code that I did not write. Four workflow files, six external actions from three publishers, 19 `uses:` lines. Like most workflows I had seen, all of them used a tag:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -31,11 +33,11 @@ Four workflow files, six external actions from three publishers, 19 `uses:` line
 
 ## What I found
 
-A tag like `v4` is a name that points to a commit. The owner of the repository can move it to another commit with one command, and so can anyone who takes over their account. My workflow file would not change, but the code it runs would.
+A tag like `v4` is a name that points to one commit. The owner of the repository can move it to another commit with one command, and so can anyone who takes over their account. My workflow file would not change, but the code it runs would.
 
 It has happened. In March 2025, attackers moved the existing version tags of `tj-actions/changed-files` to a malicious commit (CVE-2025-30066). The new code printed CI secrets into the logs of the workflows that used it.
 
-In my case the most sensitive line was `configure-aws-credentials`. It handles the OIDC token, and every action that runs after it in the same job can read the credentials it exports. Those credentials are short-lived and scoped to one role, but they are still real access to AWS.
+So what could a moved tag do in my pipeline? The most sensitive line was `configure-aws-credentials`. There is no permanent AWS key to steal: the action exchanges the OIDC token for temporary credentials and exports them to the job. But every step that runs after it in the same job can read them. In INCIVRA they last at most one hour (the role's maximum session is 3600 seconds, and the workflow does not ask for a different duration). One hour is enough to do anything the role allows. And if a role allowed creating IAM users or access keys, someone with that hour could leave a way back in that lasts after the credentials expire.
 
 The second finding was in my own config. INCIVRA already runs zizmor, a security linter for GitHub Actions workflows, and zizmor has an audit for exactly this. My `.github/zizmor.yml` said:
 
@@ -50,6 +52,8 @@ policies:
 `ref-pin` means "a tag is fine". So the three publishers I actually use were exempt. zizmor's current default (since v1.20) is a hash pin for every action, and my config switched it off for exactly those three.
 
 ## Finding the right SHAs
+
+The fix is to point each `uses:` line at a full 40-character commit SHA. A commit SHA is derived from the content of the commit, so it cannot be moved to other code.
 
 I did not want to copy SHAs from a blog post or from memory, so I asked GitHub directly:
 
@@ -105,7 +109,7 @@ Severity high, so CI would fail. I reverted the line.
 
 ## The trap before "required"
 
-A failing lint job is only a warning while the merge button still works. The fix is to make `lint` a required check on `main`. But the workflow had this trigger:
+A failing lint job is only a warning while the merge button still works. The fix is to make `lint` a required check on `main`. That job runs actionlint for workflow syntax and zizmor for security. But the workflow had this trigger:
 
 ```yaml
 on:
@@ -127,14 +131,23 @@ So the order mattered. First I removed the `paths` filter. Then I added `lint` t
 
 ## What is still open
 
-- Two container images in CI are still referenced by tag: the Trivy scanner and `postgres:16`. Same risk, different syntax: they need a digest pin like `image@sha256:...`.
+- Two container images in CI are still referenced by tag: `aquasec/trivy:0.58.1` and `postgres:16`. Same risk, different syntax: they need a digest pin like `image@sha256:...`.
 - `pip install` in CI pins versions, not hashes.
-- SHA pinning covers the action's own code, not what it downloads at run time (for example the Terraform binary that `setup-terraform` installs).
+- SHA pinning covers the action's own commit, not what it downloads at run time (for example the Terraform binary that `setup-terraform` installs), and not other actions it calls by tag.
 - Four Dependabot pull requests with major upgrades are waiting. Each gets a dev plan before it is merged. `upload-artifact` and `download-artifact` need compatible major versions, so those two will be merged together.
 
-## What I'd do differently
+## What I learned
 
-Read the tool's defaults before writing its config. I assumed my config only added rules. It had switched one off.
+Pinning was not my only protection, and it should not be. The IAM side decides how much a bad action could do in that one hour:
+
+- No IAM users and no access keys exist in the project, and the deploy role has no permission to create them.
+- The deploy role only trusts jobs from my repository that run in the GitHub environment of that stage, and the environment that applies changes needs my approval.
+- Most infrastructure actions are limited to one region, and IAM, secrets, images, keys and state are limited by name and tag to one environment.
+- The deploy role can create only two named workload roles, each with a permissions boundary, and it cannot remove or change that boundary.
+
+These two kinds of control answer different questions. Permissions limit the damage if bad code runs. Pinning stops the code from changing without anyone noticing. Neither one replaces the other.
+
+And one smaller lesson: read the tool's defaults before writing its config. I assumed my config only added rules. It had switched one off.
 
 ::: evidence
 
