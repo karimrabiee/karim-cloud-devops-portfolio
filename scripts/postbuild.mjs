@@ -32,7 +32,7 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 
 ## Pages
 - [About](${SITE}): profile, track record, areas of work
-- [Portfolio](${SITE}portfolio/): four projects with architecture diagrams, certifications and courses
+- [Portfolio](${SITE}portfolio/): five projects, four with architecture diagrams, certifications and courses
 - [Resume](${SITE}resume/): experience, education, core competencies, tools
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
 - [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions OIDC, WAF testing and serverless pipelines

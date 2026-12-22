@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 // so URLs end with a slash and work the same on GitHub Pages, Cloudflare Pages and the dev server.
 export const routes = [
   "", "portfolio", "resume", "journey", "blog", "contact", "terminal", "infrastructure", "design-system",
-  "blog/console-before-terraform", "blog/github-actions-oidc-aws", "blog/waf-block-count",
+  "blog/pin-actions-by-sha", "blog/console-before-terraform", "blog/github-actions-oidc-aws", "blog/waf-block-count",
   "blog/dev-single-az-prod-multi-az", "blog/serverless-image-pipeline",
 ];
 const input = Object.fromEntries(
