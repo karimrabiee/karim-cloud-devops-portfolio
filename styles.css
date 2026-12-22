@@ -295,6 +295,9 @@ a.stat:hover .num { color: var(--blue); }
 .prose blockquote { margin: 1.6rem 0; padding: .4rem 0 .4rem 1.3rem; border-left: 4px solid var(--blue); color: var(--ink); font-size: 1.1rem; }
 .prose .note { padding: 1rem 1.2rem; border-radius: 14px; background: var(--blue-soft); color: var(--ink); font-size: .96rem; margin: 1.6rem 0; }
 .prose pre { margin: 1.4rem 0; padding: 1.1rem 1.3rem; border-radius: 14px; background: #101424; color: #dbe3ff; font: 400 .82rem/1.7 var(--font-mono); overflow-x: auto; }
+.prose figure.shot { margin: 1.6rem 0; }
+.prose figure.shot img { width: 100%; height: auto; display: block; border-radius: 14px; }
+.prose figcaption { margin-top: .5rem; font-size: .86rem; color: var(--muted); }
 .article-foot { margin-top: 3rem; padding-top: 1.6rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: center; }
 .crumbs { font: 700 .72rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 1.4rem; max-width: none; }
 .crumbs a { color: var(--muted); text-decoration: none; }
