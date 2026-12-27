@@ -442,7 +442,7 @@ if (termOut) {
     ],
     skills: ['Built in projects: Terraform, GitHub Actions, IAM OIDC, Docker, Trivy, AWS (VPC, EC2, ALB, RDS, S3, Lambda, SQS, DynamoDB, CloudFront), WAF, KMS, Secrets Manager, CloudWatch, CloudTrail, Python, Bash.', 'Learned in courses and labs: Kubernetes fundamentals, Linux, Cisco networking.'],
     certs: ['AWS Certified Solutions Architect – Associate (SAA-C03), Sep 2026 to Sep 2029', '  https://www.credly.com/badges/1cdb1e21-054e-4958-8b5a-5cb115b66817', 'HashiCorp Certified: Terraform Associate (004), Sep 2026 to Sep 2028', '  https://www.credly.com/badges/8a81ca74-819c-4c95-953c-4701a9d97988'],
-    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Seven live Arabic (RTL) business websites for clients in Saudi Arabia, the newest at https://itlalasa.com : DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
+    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Five live Arabic (RTL) business websites for clients in Saudi Arabia, the newest at https://itlalasa.com : DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
     contact: ['Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/karim-rabiee/', 'GitHub: https://github.com/karimrabiee'],
     ls: ['projects/  certs/  courses/  blog/  resume.pdf  README.md', 'Try: projects, blog, certs, experience, neofetch'],
     date: [new Date().toString()],

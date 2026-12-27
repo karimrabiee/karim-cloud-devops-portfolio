@@ -934,3 +934,10 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
 .project-page figure.diagram { margin: 0; }
 .notes-grid h3 { font: 700 .78rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .35rem; }
 .notes-grid .limit h3 { color: var(--amber-text); }
+
+.inc-svg { min-width: 760px; width: 100%; height: auto; display: block; }
+.inc-l { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+#inc-a path { fill: var(--edge); }
+.inc-z { fill: var(--az); stroke: var(--node-line); stroke-dasharray: 5 5; }
+.inc-k { font: 600 11px var(--font-mono); letter-spacing: .08em; fill: var(--muted); }
+@media (max-width: 768px) { .project-page .swipe-hint { margin: 0 0 .6rem; } }

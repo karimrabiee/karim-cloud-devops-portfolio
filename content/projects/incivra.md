@@ -11,5 +11,5 @@ I containerized a Python web app and its background worker, wrote nine Terraform
 
 **What was tested:** the dev environment was deployed to AWS through the pipeline on 17 December 2026. Health checks passed, a broken host opened an incident by itself, and the environment was destroyed the same day with a saved destroy plan. The run exposed defects that validation, Checkov and 358 automated tests had missed. All of them are fixed, and the [evidence page](https://github.com/karimrabiee/incivra-cloud-incident-intelligence/blob/main/docs/evidence/2026-12-17-first-dev-deploy.md) records each one.
 
-**What was not:** the production configuration has not been deployed, and there has been no load test or penetration test.
+**What was not:** the production configuration has not been deployed, and there has been no load test on AWS or penetration test.
 
