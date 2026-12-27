@@ -27,7 +27,7 @@ const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 const monthYear = (d) => `${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 const longMonthYear = (d) => `${LONG_MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
 const fullDate = (d) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
-const withDot = (t) => (/[.?!:]$/.test(t) ? esc(t) : `${esc(t)}`);
+const withDot = (t) => (/[.?!:]$/.test(t) ? esc(t) : `${esc(t)}<span class="dot">.</span>`);
 const depthPrefix = (route) => '../'.repeat(route.split('/').length);
 const seriesLabel = (e) => (e.data.series ? `${e.data.series} #${e.data.series_no}` : '');
 
@@ -62,7 +62,7 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <link rel="canonical" href="${esc(canonical || url)}" />
   <link rel="alternate" type="application/rss+xml" title="Karim Rabie: blog" href="${SITE}feed.xml" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#f6f7f8" />
+  <meta name="theme-color" content="#f4f6fb" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Karim Rabie" />
@@ -84,7 +84,9 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preload" href="/fonts/InstrumentSans-Var.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/Poppins-Regular.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/DMSans-Var.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/Mono-Bold.woff" as="font" type="font/woff" crossorigin />
   <script src="${R}theme-init.js"></script>
   <script type="module" src="/script.js"></script>
   <link rel="stylesheet" href="/styles.css" />
@@ -160,7 +162,7 @@ function entryPage(e, c, md, shell, SITE) {
     noindex: d.draft, interactive: d.interactive,
     main: (R) => `<main id="main" class="main">
         <p class="crumbs"><a href="${R}${parent[1]}/">← ${isPost ? 'All posts' : 'All TIL notes'}</a></p>
-        <header class="page-head article-head">${d.draft ? '<p class="draft-flag">Draft: not published</p>' : ''}${d.series ? `<p class="series-label"><a href="${R}blog/series/${slugify(d.series)}/">${esc(seriesLabel(e))}</a></p>` : isPost ? '' : '<p class="series-label">TIL</p>'}<p class="meta">${entryMeta(e)}</p><h1>${withDot(d.title)}</h1><p class="lead">${esc(d.description)}</p></header>
+        <header class="page-head article-head">${d.draft ? '<p class="draft-flag">Draft: not published</p>' : ''}${d.series ? `<p class="series-label"><a href="${R}blog/series/${slugify(d.series)}/">${esc(seriesLabel(e))}</a></p>` : isPost ? '' : '<p class="series-label">TIL</p>'}<p class="meta">${entryMeta(e)}</p><h1>${withDot(d.title)}</h1><span class="bar"></span><p class="lead">${esc(d.description)}</p></header>
         <div class="prose${d.interactive ? ' ix' : ''}">
 ${body}</div>
         ${d.refs?.length ? `<section class="post-refs" aria-label="Sources"><p class="label">Commits and pull requests</p><ul>${d.refs.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)}</a></li>`).join('')}</ul></section>` : ''}
@@ -183,7 +185,7 @@ function blogIndex(c, shell, SITE) {
     route: 'blog', title: 'Blog', fullTitle: 'Blog | Karim Rabie, DevOps and Cloud Engineer', description,
     jsonld: [breadcrumbs(SITE, [['Blog', 'blog']])],
     main: (R) => `<main id="main" class="main">
-        <header class="page-head"><h1>Blog</h1><p class="lead">Field notes from my AWS, Terraform and CI/CD projects. Each post explains one decision and its limits.</p></header>
+        <header class="page-head"><h1>Blog<span class="dot">.</span></h1><span class="bar"></span><p class="lead">Field notes from my AWS, Terraform and CI/CD projects. Each post explains one decision and its limits.</p></header>
         ${c.start ? `<p class="start-line"><a class="text-link" href="${R}start/">New here? Start here →</a></p>` : ''}
         ${browseNav(c, R)}
         <div class="blog-tools"><span class="blog-meta"><span id="post-count">${posts.length}</span> posts · ${years.join(', ')}</span>
@@ -217,7 +219,7 @@ function hubPage(c, md, shell, SITE, { route, kind, title, description, intro, i
     ],
     main: (R) => `<main id="main" class="main">
         <p class="crumbs"><a href="${R}blog/">← All posts</a></p>
-        <header class="page-head"><p class="series-label">${esc(kind)}</p><h1>${withDot(title)}</h1><p class="lead">${esc(description)}</p></header>
+        <header class="page-head"><p class="series-label">${esc(kind)}</p><h1>${withDot(title)}</h1><span class="bar"></span><p class="lead">${esc(description)}</p></header>
         ${intro ? `<div class="prose hub-intro">${md.render(intro.body)}</div>` : ''}
         ${ordered ? `<ol class="story-list">${items.map((e) => `<li>${card(e, R)}</li>`).join('')}</ol>` : list(items, R)}
       </main>`,
@@ -234,7 +236,7 @@ function simplePage(md, shell, SITE, { route, title, description, entry, kind, c
     ],
     main: (R) => `<main id="main" class="main">
         ${crumb ? `<p class="crumbs"><a href="${R}blog/">← All posts</a></p>` : ''}
-        <header class="page-head article-head">${entry.data.draft ? '<p class="draft-flag">Draft: not published</p>' : ''}${kind ? `<p class="series-label">${esc(kind)}</p>` : ''}${updated ? `<p class="meta">Last updated <time datetime="${updated}">${fullDate(updated)}</time></p>` : ''}<h1>${withDot(title)}</h1><p class="lead">${esc(description)}</p></header>
+        <header class="page-head article-head">${entry.data.draft ? '<p class="draft-flag">Draft: not published</p>' : ''}${kind ? `<p class="series-label">${esc(kind)}</p>` : ''}${updated ? `<p class="meta">Last updated <time datetime="${updated}">${fullDate(updated)}</time></p>` : ''}<h1>${withDot(title)}</h1><span class="bar"></span><p class="lead">${esc(description)}</p></header>
         <div class="prose">
 ${md.render(entry.body)}</div>
       </main>`,

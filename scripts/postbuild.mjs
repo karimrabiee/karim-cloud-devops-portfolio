@@ -28,8 +28,8 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 > DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure with Terraform and deploys it through GitHub Actions pipelines that sign in with IAM OIDC. Open to DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, the UAE or remote.
 
 ## Pages
-- [Home](${SITE}): INCIVRA case study, other work, certifications, client websites
-- [Projects](${SITE}portfolio/): five projects (one in progress), certifications and courses
+- [About](${SITE}): profile, track record, areas of work, client websites
+- [Portfolio](${SITE}portfolio/): five projects (one in progress), certifications and courses
 - [Resume](${SITE}resume/): experience, education, core competencies, tools
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
 - [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions, Docker and CI/CD, each with what was and was not tested

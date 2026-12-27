@@ -1,3 +1,4 @@
-Used by the site (stored as WOFF2):
-Instrument Sans: SIL Open Font License 1.1, see InstrumentSans-OFL.txt.
-IBM Plex Mono: SIL Open Font License 1.1, see IBMPlexMono-OFL.txt.
+Poppins: SIL Open Font License 1.1 (Indian Type Foundry).
+DM Sans: SIL Open Font License 1.1 (Colophon Foundry, Google).
+Mono (DejaVu Sans Mono): Bitstream Vera license / public domain extensions, free to redistribute.
+All fonts are subset to Latin and stored as WOFF.

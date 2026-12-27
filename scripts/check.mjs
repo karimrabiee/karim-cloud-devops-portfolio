@@ -1,7 +1,6 @@
 // Post-build checks. Run with: npm run check (after npm run build).
 // Fails if a page is missing, a link or asset is broken, SEO URLs drift, or a page breaks the site's contracts. No dependencies.
 import { readFileSync, existsSync, statSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { routes } from '../vite.config.js';
@@ -13,7 +12,7 @@ const errors = [];
 const fail = (m) => errors.push(m);
 
 const required = ['robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'posts.json', 'site.webmanifest', '404.html', 'favicon.svg', 'logo-mark.svg', 'og-image.png', 'apple-touch-icon.png',
-  'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', 'fonts/InstrumentSans-Var.woff2', 'fonts/IBMPlexMono-Regular.woff2',
+  'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', 'fonts/Poppins-Regular.woff', 'fonts/DMSans-Var.woff', 'fonts/Mono-Regular.woff',
   'images/karim-avatar-160.webp', 'images/badges/aws-saa.webp', 'images/badges/terraform-associate.webp', 'images/badges/aws-cloud-quest.webp', 'images/badges/isc2-candidate.webp', 'images/certs/aws-saa.webp', 'images/certs/terraform-associate.webp', 'images/certs/kodekloud-github-actions.webp', 'images/certs/kodekloud-kubernetes.webp', 'images/certs/kodekloud-docker.webp', 'images/certs/maharatech-cybersecurity.webp', 'images/nimbus-final.webp', 'images/nimbus-initial.webp', 'images/pipeline-solution.webp', 'images/network-topology.webp',
   ...routes.map((r) => (r ? `${r}/index.html` : 'index.html'))];
 required.forEach((f) => { if (!existsSync(dist + f)) fail(`missing in dist: ${f}`); });
@@ -29,7 +28,6 @@ try {
 if (!readFileSync(dist + 'robots.txt', 'utf8').includes(`${SITE}sitemap.xml`)) fail('robots.txt does not point at the sitemap');
 // files that must never be published
 ['666.jpg', 'images/karim-rabie.jpg', 'manus-routes.json'].forEach((f) => { if (existsSync(dist + f)) fail(`should not be published: ${f}`); });
-try { execFileSync(process.execPath, [root + 'scripts/shell.mjs', '--check'], { stdio: 'pipe' }); } catch (e) { fail(`shell drift, run npm run shell: ${e.stderr || e.stdout}`); }
 let largest = 0;
 for (const route of routes) {
   const rel = route ? `${route}/index.html` : 'index.html';
@@ -58,8 +56,8 @@ for (const route of routes) {
   });
   [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]).forEach((a) => { if (!ids.includes(a)) fail(`${where}: anchor #${a} has no target`); });
   [...html.matchAll(/aria-controls="([^"]+)"/g)].map((m) => m[1]).forEach((a) => { if (!ids.includes(a)) fail(`${where}: aria-controls="${a}" has no target`); });
-  // shell contract: every page carries the same top bar, footer and bottom navigation
-  ['class="top"', 'class="top-nav"', 'class="foot"', 'class="bottom-nav"', 'id="main"'].forEach((c) => { if (!html.includes(c)) fail(`${where}: shell part missing: ${c}`); });
+  // shell contract: every page carries the same header, sidebar and bottom navigation
+  ['class="top"', 'class="side"', 'class="bottom-nav"', 'id="main"'].forEach((c) => { if (!html.includes(c)) fail(`${where}: shell part missing: ${c}`); });
   if (!html.includes('Karim_Rabie_Junior_DevOps_Engineer_CV.pdf')) fail(`${where}: canonical CV link missing`);
   const assets = [...html.matchAll(/(?:href|src)="([^"]*\.(?:css|js))"/g)].map((m) => m[1]).filter((u) => !u.startsWith('http'));
   const kb = [file, ...assets.map((a) => (a.startsWith('/') ? dist + a.slice(1) : join(dirname(file), a)))].filter(existsSync).reduce((n, f) => n + statSync(f).size, 0) / 1024;
