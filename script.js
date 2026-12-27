@@ -26,7 +26,7 @@ function syncTheme() {
     b.setAttribute('aria-label', dark ? 'Dark theme, switch to light' : 'Light theme, switch to dark');
     const t = $('.theme-label', b); if (t) t.textContent = dark ? 'Dark' : 'Light';
   });
-  $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0d0e12' : '#f4f6fb'; });
+  $$('meta[name="theme-color"]').forEach((m) => { m.content = dark ? '#0f1114' : '#f6f7f8'; });
 }
 function toggleTheme() {
   root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -96,11 +96,11 @@ function prefetch(url) {
 }
 const nav = navigator.connection;
 if (!(nav && (nav.saveData || /2g/.test(nav.effectiveType || '')))) {
-  $$('.side nav a, .bottom-nav a').forEach((a) => {
+  $$('.top-nav a, .bottom-nav a').forEach((a) => {
     a.addEventListener('pointerenter', () => prefetch(a.href), { passive: true });
     a.addEventListener('touchstart', () => prefetch(a.href), { passive: true });
   });
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => $$('.side nav a').slice(0, 4).forEach((a) => prefetch(a.href)));
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => $$('.top-nav a').slice(0, 4).forEach((a) => prefetch(a.href)));
 }
 
 /* ---------- diagrams: draw in once, run packets only while visible ---------- */
@@ -148,26 +148,6 @@ $$('figure[data-layers]').forEach((fig) => {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
   }));
 });
-
-/* ---------- typed tool line in the hero ---------- */
-const typed = $('#typed-words');
-if (typed) {
-  const words = ['Terraform', 'GitHub Actions', 'AWS', 'IAM OIDC', 'Linux and networking'];
-  let w = 0, i = 0, deleting = false, timer = 0;
-  const step = () => {
-    if (!motionOn()) { typed.textContent = words.join(', '); return; }
-    const word = words[w];
-    i += deleting ? -1 : 1;
-    typed.textContent = word.slice(0, i);
-    let delay = deleting ? 45 : 85;
-    if (!deleting && i === word.length) { deleting = true; delay = 1500; }
-    else if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; delay = 350; }
-    timer = setTimeout(step, delay);
-  };
-  const restart = () => { clearTimeout(timer); step(); };
-  step();
-  new MutationObserver(restart).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
-}
 
 /* ---------- counters ---------- */
 function countUp(el) {
@@ -358,7 +338,7 @@ if (palette) {
   const go = (path) => { location.href = ROOT + path; };
   const ext = (url) => () => window.open(url, '_blank', 'noopener');
   const commands = [
-    ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Blog', 'blog/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
+    ...[['Home', ''], ['Projects', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Blog', 'blog/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
       .map(([label, path]) => ({ group: 'Page', label, run: () => go(path) })),
     { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('portfolio/#project-nimbus') },
     { group: 'Project', label: 'INCIVRA: monitoring app, the story so far', run: () => go('projects/incivra/') },
@@ -369,7 +349,7 @@ if (palette) {
     { group: 'Action', label: 'Download CV (PDF)', run: () => { const a = document.createElement('a'); a.href = CV; a.download = ''; document.body.append(a); a.click(); a.remove(); toast('Downloading the CV'); } },
     { group: 'Action', label: 'Copy email address', run: copyEmail },
     { group: 'Action', label: 'Switch color theme', run: () => toggleTheme() },
-    { group: 'Action', label: 'Pause or play motion', run: () => (motionButton ? motionButton.click() : toast('Motion controls are on the About and Infrastructure pages')) },
+    { group: 'Action', label: 'Pause or play motion', run: () => (motionButton ? motionButton.click() : toast('Motion controls are on the Home and Infrastructure pages')) },
     { group: 'Repository', label: 'INCIVRA (website and API monitoring)', run: ext('https://github.com/karimrabiee/incivra-cloud-incident-intelligence') },
     { group: 'Repository', label: 'Nimbus Store (3-tier AWS app)', run: ext('https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture') },
     { group: 'Repository', label: 'Secure image processing pipeline', run: ext('https://github.com/karimrabiee/global-secure-image-processing-pipeline') },
@@ -452,7 +432,7 @@ if (termOut) {
     ],
     skills: ['Built in projects: Terraform, GitHub Actions, IAM OIDC, Docker, Trivy, AWS (VPC, EC2, ALB, RDS, S3, Lambda, SQS, DynamoDB, CloudFront), WAF, KMS, Secrets Manager, CloudWatch, CloudTrail, Python, Bash.', 'Learned in courses and labs: Kubernetes fundamentals, Linux, Cisco networking.'],
     certs: ['AWS Certified Solutions Architect – Associate (SAA-C03), Sep 2026 to Sep 2029', '  https://www.credly.com/badges/1cdb1e21-054e-4958-8b5a-5cb115b66817', 'HashiCorp Certified: Terraform Associate (004), Sep 2026 to Sep 2028', '  https://www.credly.com/badges/8a81ca74-819c-4c95-953c-4701a9d97988'],
-    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Six live Arabic (RTL) business websites for clients in Riyadh and Jeddah: DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
+    experience: ['Freelance website administrator, self-employed, Dec 2022 to present.', 'Seven live Arabic (RTL) business websites for clients in Saudi Arabia, the newest at https://itlalasa.com : DNS and Cloudflare, SSL certificates, updates, backups and restores.', 'Cloud projects: my own independent work, each with a public repository.'],
     contact: ['Email: ' + EMAIL, 'LinkedIn: https://www.linkedin.com/in/karim-rabiee/', 'GitHub: https://github.com/karimrabiee'],
     ls: ['projects/  certs/  courses/  blog/  resume.pdf  README.md', 'Try: projects, blog, certs, experience, neofetch'],
     date: [new Date().toString()],

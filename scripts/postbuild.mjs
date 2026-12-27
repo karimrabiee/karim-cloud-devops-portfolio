@@ -1,5 +1,5 @@
 // Runs after `vite build`: writes sitemap.xml, feed.xml, robots.txt, llms.txt and 404.html using the site URL from .env.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { routes, lastmod } from '../vite.config.js';
@@ -28,12 +28,12 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 > DevOps and cloud engineer in Mansoura, Egypt. AWS Certified Solutions Architect - Associate and HashiCorp Certified: Terraform Associate. Builds AWS infrastructure with Terraform and deploys it through GitHub Actions pipelines that sign in with IAM OIDC. Open to DevOps, cloud and cloud operations roles in Egypt, Saudi Arabia, the UAE or remote.
 
 ## Pages
-- [About](${SITE}): profile, track record, areas of work
-- [Portfolio](${SITE}portfolio/): five projects (one in progress), certifications and courses
+- [Home](${SITE}): INCIVRA case study, other work, certifications, client websites
+- [Projects](${SITE}portfolio/): five projects (one in progress), certifications and courses
 - [Resume](${SITE}resume/): experience, education, core competencies, tools
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
 - [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions, Docker and CI/CD, each with what was and was not tested
-- [INCIVRA story](${SITE}projects/incivra/): the monitoring app in progress, one post per step
+- [INCIVRA story](${SITE}projects/incivra/): the lead project, what was tested and what was not
 - [RSS feed](${SITE}feed.xml): every published post and TIL note
 - [Contact](${SITE}contact/)
 - [Infrastructure](${SITE}infrastructure/): how this site is delivered and how the Terraform project deploys
@@ -43,7 +43,7 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 - Source code: https://github.com/karimrabiee
 - CV (PDF): ${SITE}Karim_Rabie_Junior_DevOps_Engineer_CV.pdf
 - Results on the site come from a Terraform dev environment, manual builds and CI runs, and are shown with their limits.
-- INCIVRA (release 0.5.1) is built and tested locally and in CI. It is not deployed to AWS.
+- INCIVRA (release 0.5.1): the dev environment was deployed to AWS once through its pipeline on 17 December 2026, verified, and destroyed the same day. Production is not deployed.
 `);
 const base = new URL(SITE).pathname; // "/karim-cloud-devops-portfolio/" on GitHub Pages, "/" on a root domain
 writeFileSync(dist + '404.html', `<!doctype html>
@@ -68,4 +68,8 @@ writeFileSync(dist + '404.html', `<!doctype html>
 </html>
 `);
 writeFileSync(dist + '.nojekyll', '');
+// Source files that stay in the repository but are not part of the site.
+['666.jpg', 'images/karim-rabie.jpg', 'manus-routes.json'].forEach((f) => rmSync(dist + f, { force: true }));
+// Old CV links that were shared before still open, and always give the current CV.
+['Karim-Rabie-Eladl-Cloud-DevOps-Engineer-Resume.pdf', 'karim-rabie-eladl-resume.pdf'].forEach((f) => copyFileSync(dist + 'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', dist + f));
 console.log(`postbuild: sitemap (${urls.length} urls), feed.xml, robots, llms.txt and 404.html written for ${SITE}`);
