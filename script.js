@@ -60,6 +60,14 @@ if (sheet && moreBtn) {
   $$('a, button', sheet).forEach((el) => el.addEventListener('click', () => { if (el.matches('a')) sheet.classList.remove('open'); else setSheet(false); }));
 }
 
+/* ---------- phone: header details ---------- */
+const topToggle = $('.top-toggle');
+topToggle?.addEventListener('click', () => {
+  const open = $('#top').classList.toggle('open');
+  topToggle.setAttribute('aria-expanded', String(open));
+  topToggle.setAttribute('aria-label', (open ? 'Hide' : 'Show') + ' availability and contact links');
+});
+
 /* ---------- back to top ---------- */
 const toTop = $('.to-top');
 if (toTop) {

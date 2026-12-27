@@ -12,7 +12,7 @@ const errors = [];
 const fail = (m) => errors.push(m);
 
 const required = ['robots.txt', 'sitemap.xml', 'feed.xml', 'llms.txt', 'posts.json', 'site.webmanifest', '404.html', 'favicon.svg', 'logo-mark.svg', 'og-image.png', 'apple-touch-icon.png',
-  'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', 'fonts/Poppins-Regular.woff', 'fonts/DMSans-Var.woff', 'fonts/Mono-Regular.woff',
+  'Karim_Rabie_Junior_DevOps_Engineer_CV.pdf', 'fonts/Poppins-400.woff2', 'fonts/SpaceGrotesk-Var.woff2', 'images/bg-top.svg', 'images/bg-bottom.svg',
   'images/karim-avatar-160.webp', 'images/badges/aws-saa.webp', 'images/badges/terraform-associate.webp', 'images/badges/aws-cloud-quest.webp', 'images/badges/isc2-candidate.webp', 'images/certs/aws-saa.webp', 'images/certs/terraform-associate.webp', 'images/certs/kodekloud-github-actions.webp', 'images/certs/kodekloud-kubernetes.webp', 'images/certs/kodekloud-docker.webp', 'images/certs/maharatech-cybersecurity.webp', 'images/nimbus-final.webp', 'images/nimbus-initial.webp', 'images/pipeline-solution.webp', 'images/network-topology.webp',
   ...routes.map((r) => (r ? `${r}/index.html` : 'index.html'))];
 required.forEach((f) => { if (!existsSync(dist + f)) fail(`missing in dist: ${f}`); });

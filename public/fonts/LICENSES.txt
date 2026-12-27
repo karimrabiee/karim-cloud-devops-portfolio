@@ -1,4 +1,4 @@
-Poppins: SIL Open Font License 1.1 (Indian Type Foundry).
-DM Sans: SIL Open Font License 1.1 (Colophon Foundry, Google).
-Mono (DejaVu Sans Mono): Bitstream Vera license / public domain extensions, free to redistribute.
-All fonts are subset to Latin and stored as WOFF.
+Used by the site, both under the SIL Open Font License 1.1:
+Poppins: see Poppins-OFL.txt.
+Space Grotesk: see SpaceGrotesk-OFL.txt.
+Code and labels use the monospace font of the visitor's system.

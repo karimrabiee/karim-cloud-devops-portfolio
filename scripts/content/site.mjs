@@ -84,9 +84,8 @@ function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, t
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preload" href="/fonts/Poppins-Regular.woff" as="font" type="font/woff" crossorigin />
-  <link rel="preload" href="/fonts/DMSans-Var.woff" as="font" type="font/woff" crossorigin />
-  <link rel="preload" href="/fonts/Mono-Bold.woff" as="font" type="font/woff" crossorigin />
+  <link rel="preload" href="/fonts/Poppins-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/SpaceGrotesk-Var.woff2" as="font" type="font/woff2" crossorigin />
   <script src="${R}theme-init.js"></script>
   <script type="module" src="/script.js"></script>
   <link rel="stylesheet" href="/styles.css" />
