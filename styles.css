@@ -357,11 +357,13 @@ code { font: 400 .88em var(--font-mono); padding: .1em .4em; border-radius: 6px;
 .dash-list li::before { content: ""; position: absolute; left: 0; top: .95em; width: .8rem; height: 1.5px; background: var(--faint); }
 .dash-list.compact li { margin-bottom: .5rem; }
 .site-chips { margin-top: 1.1rem; }
+@media (max-width: 700px) { .job { grid-template-columns: minmax(0, 1fr); gap: .7rem; } .job .when small { display: inline; margin-left: .6rem; } }
 .row-item { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); }
 .row-item .when { font: 600 .86rem/1.5 var(--font-body); color: var(--ink); }
 .row-item .when small { display: block; font: 400 .82rem var(--font-mono); color: var(--muted); }
 .row-item h3 { font-size: 18px; font-weight: 600; margin-bottom: .3rem; }
 .row-item p { margin: 0; color: var(--muted); font-size: .96rem; }
+@media (max-width: 700px) { .row-item { grid-template-columns: minmax(0, 1fr); gap: .4rem; } .row-item .when small { display: inline; margin-left: .6rem; } }
 .row-item[hidden], .group-label[hidden] { display: none; }
 .group-label { margin: 2rem 0 .4rem; font: 600 .86rem var(--font-body); color: var(--ink); }
 .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
@@ -405,6 +407,8 @@ code { font: 400 .88em var(--font-mono); padding: .1em .4em; border-radius: 6px;
 .copy-status { min-height: 1.4em; margin: .6rem 0 0; color: var(--muted); font-size: .88rem; }
 
 /* ---------- terminal ---------- */
+.dot-live { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: .55rem; border-radius: 50%; background: var(--green); vertical-align: .1em; }
+.terminal.sec { padding: 0; }
 .terminal { background: #14171c; color: #e4e7eb; border-radius: var(--radius); overflow: hidden; border: 1px solid #2a2f37; font: 400 .9rem/1.7 var(--font-mono); }
 .term-bar { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem; background: #1e2228; border-bottom: 1px solid #2a2f37; color: #99a1ad; font-size: .78rem; }
 .term-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3b424c; }
