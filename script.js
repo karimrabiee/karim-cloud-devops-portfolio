@@ -350,9 +350,9 @@ if (palette) {
   const commands = [
     ...[['About', ''], ['Portfolio', 'portfolio/'], ['Resume', 'resume/'], ['Journey', 'journey/'], ['Blog', 'blog/'], ['Contact', 'contact/'], ['Terminal', 'terminal/'], ['Infrastructure', 'infrastructure/'], ['Design system', 'design-system/']]
       .map(([label, path]) => ({ group: 'Page', label, run: () => go(path) })),
-    { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('portfolio/#project-nimbus') },
+    { group: 'Project', label: 'Nimbus Store: diagrams and results', run: () => go('projects/nimbus/') },
     { group: 'Project', label: 'INCIVRA: monitoring app, the story so far', run: () => go('projects/incivra/') },
-    { group: 'Project', label: 'Image processing pipeline: diagrams', run: () => go('portfolio/#project-pipeline') },
+    { group: 'Project', label: 'Image processing pipeline: diagrams', run: () => go('projects/pipeline/') },
     { group: 'Section', label: 'Skills and tools', run: () => go('resume/#tools') },
     { group: 'Section', label: 'Certifications', run: () => go('resume/#education') },
     { group: 'Section', label: 'How my deployments work', run: () => go('infrastructure/#workflow') },
@@ -509,13 +509,11 @@ if (pfFilters) {
   const apply = (key, fromHash) => {
     chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.pf === key)));
     $$('.pf-card').forEach((card) => { card.hidden = key !== 'all' && card.dataset.cat !== key; });
-    const showCases = key === 'all' || key === 'projects';
-    $$('.project[data-cat]').forEach((p) => { p.hidden = !showCases; });
-    $$('.cases-only').forEach((el) => { el.hidden = !showCases; });
     if (!fromHash) history.replaceState(null, '', key === 'all' ? location.pathname : '#' + key);
   };
   chips.forEach((chip) => chip.addEventListener('click', () => apply(chip.dataset.pf)));
-  const fromHash = () => { const h = location.hash.slice(1); if (['projects', 'certifications', 'badges', 'courses'].includes(h)) { apply(h, true); $('#index')?.scrollIntoView({ behavior: 'auto' }); } };
+  const moved = { 'project-nimbus': 'nimbus', 'project-pipeline': 'pipeline', 'project-network': 'network', 'project-health': 'healthcare' };
+  const fromHash = () => { const h = location.hash.slice(1); if (moved[h]) { location.replace(ROOT + 'projects/' + moved[h] + '/'); return; } if (['projects', 'certifications', 'badges', 'courses'].includes(h)) { apply(h, true); $('#index')?.scrollIntoView({ behavior: 'auto' }); } };
   fromHash(); addEventListener('hashchange', fromHash);
 }
 

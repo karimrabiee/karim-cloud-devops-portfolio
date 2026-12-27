@@ -1,6 +1,7 @@
 ---
 title: "INCIVRA"
 description: "INCIVRA checks websites and APIs on a schedule and opens an incident when they fail. Containers, Terraform, ECS Fargate and an approval-gated pipeline."
+updated: "2026-12-27"
 draft: false
 ---
 
@@ -12,4 +13,3 @@ I containerized a Python web app and its background worker, wrote nine Terraform
 
 **What was not:** the production configuration has not been deployed, and there has been no load test or penetration test.
 
-[Open the repository](https://github.com/karimrabiee/incivra-cloud-incident-intelligence)

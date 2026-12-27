@@ -34,6 +34,7 @@ writeFileSync(dist + 'llms.txt', `# Karim Rabie
 - [Journey](${SITE}journey/): timeline of courses, projects and certifications
 - [Blog](${SITE}blog/): notes on AWS, Terraform, GitHub Actions, Docker and CI/CD, each with what was and was not tested
 - [INCIVRA story](${SITE}projects/incivra/): the lead project, what was tested and what was not
+- [Nimbus Store](${SITE}projects/nimbus/): three-tier AWS application in Terraform, with diagrams and measured results
 - [RSS feed](${SITE}feed.xml): every published post and TIL note
 - [Contact](${SITE}contact/)
 - [Infrastructure](${SITE}infrastructure/): how this site is delivered and how the Terraform project deploys

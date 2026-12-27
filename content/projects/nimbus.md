@@ -1,6 +1,7 @@
 ---
 title: "Nimbus Store"
 description: "Nimbus Store is a three-tier web application on AWS, built by hand first and then rebuilt as eight Terraform modules with an approval-gated pipeline."
+updated: "2026-12-27"
 draft: false
 ---
 
@@ -10,4 +11,3 @@ Nimbus Store is a three-tier web application across two Availability Zones: an A
 
 **What was not:** the production configuration was not deployed, HTTPS was not enabled in dev, and no load test was run on the Terraform stack. The dev stack was torn down after validation.
 
-[Open the repository](https://github.com/karimrabiee/AWS-Secure-Scalable-Web-Application-Architecture) or see the [diagrams on the Projects page](/portfolio/#project-nimbus).

@@ -127,7 +127,7 @@ export function loadContent({ drafts = draftsWanted() } = {}) {
   const projectHubs = Object.keys(PROJECTS).map((slug) => ({
     slug, name: PROJECTS[slug], intro: projects.find((p) => p.slug === slug && keep(p)),
     items: all.filter((e) => e.data.project === slug).sort((a, b) => happened(a).localeCompare(happened(b)) || (a.data.series_no || 0) - (b.data.series_no || 0) || a.slug.localeCompare(b.slug)),
-  })).filter((h) => h.items.length);
+  })).filter((h) => h.intro || h.items.length);
 
   const seriesNames = [...new Set(all.map((e) => e.data.series).filter(Boolean))].sort();
   const seriesHubs = seriesNames.map((name) => ({

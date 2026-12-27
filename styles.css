@@ -132,8 +132,6 @@ code { font: 400 .88em var(--font-mono); padding: .1em .4em; border-radius: 6px;
 .btn-cv { display: inline-flex; align-items: stretch; height: 34px; border: 1.5px solid var(--blue); border-radius: 10px; color: var(--blue); text-decoration: none; font: 600 .8125rem var(--font-body); overflow: hidden; transition: background-color .2s; }
 .btn-cv:hover { background: var(--blue-soft); text-decoration: none; }
 .btn-cv span { display: inline-flex; align-items: center; gap: .5rem; padding: 0 16px; }
-.btn-cv .btn-cv-main { align-self: center; }
-.btn-cv .btn-cv-tag { border-left: 1.5px solid var(--blue); padding: 0 12px; font: 700 .6875rem var(--font-mono); letter-spacing: .06em; }
 .btn-cv svg { width: 16px; height: 16px; }
 .mail { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; font-size: .75rem; font-weight: 500; }
 .mail:hover { color: var(--blue); }
@@ -919,3 +917,20 @@ svg .edge.oob { stroke: var(--faint); stroke-dasharray: 2 4; stroke-width: 1.5; 
 @media (min-width: 992px) { .contact-grid { grid-template-columns: 372px minmax(0, 1fr); gap: 2.25rem; } }
 .post img { align-self: start; }
 .pf-card.wide .cover img { object-position: left center; }
+
+/* any element hidden by a filter stays hidden, whatever its display value */
+[hidden] { display: none !important; }
+.btn-cv { background: var(--blue); color: var(--blue-ink); }
+.btn-cv:hover { background: color-mix(in srgb, var(--blue) 86%, #000); }
+/* the whole project card opens its page; the repository link stays on top */
+.pf-card { position: relative; }
+.card-link { color: inherit; text-decoration: none; }
+.card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pf-card:has(.card-link:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+.pf-card:hover .card-link { color: var(--blue); }
+.pf-links a { position: relative; z-index: 1; }
+.project-cover { display: block; width: 100%; height: auto; border-radius: 14px; margin: 0 0 1.8rem; }
+.project-page .hub-intro + .tag-list { margin-bottom: .5rem; }
+.project-page figure.diagram { margin: 0; }
+.notes-grid h3 { font: 700 .78rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .35rem; }
+.notes-grid .limit h3 { color: var(--amber-text); }

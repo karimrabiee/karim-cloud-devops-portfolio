@@ -1,11 +1,11 @@
 // Builds the HTML of every generated page (posts, TIL, blog index, hubs, cheat sheets, start page)
 // and the RSS feed. The header, sidebar, footer and dialogs are copied from a hand-written page
 // (contact/index.html), so generated pages always match the rest of the site.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, loadContent } from './load.mjs';
 import { createMarkdown } from './markdown.mjs';
-import { TAGS, PROJECTS, slugify } from './taxonomy.mjs';
+import { TAGS, PROJECTS, PROJECT_META, slugify } from './taxonomy.mjs';
 
 export const SHELL_SOURCE = 'contact/index.html';
 const AUTHOR = 'Karim Rabie Eladl';
@@ -43,11 +43,11 @@ function loadShell() {
 }
 
 /** One full HTML document in the site's shell. */
-function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, type = 'website', image, imageAlt, jsonld = [], main, canonical, noindex, interactive }) {
+function page(shell, SITE, { route, title, fullTitle: fixedTitle, description, type = 'website', image, imageAlt, jsonld = [], main, canonical, noindex, interactive, nav = 'blog' }) {
   const R = depthPrefix(route);
   const url = SITE + route + '/';
   const img = SITE + (image || DEFAULT_OG).replace(/^\//, '');
-  const markNav = (html) => html.replace(/(<a href="\{\{R\}\}blog\/")/g, '$1 aria-current="page"').replaceAll('{{R}}', R);
+  const markNav = (html) => html.replaceAll(`<a href="{{R}}${nav}/"`, `<a href="{{R}}${nav}/" aria-current="page"`).replaceAll('{{R}}', R);
   const fullTitle = fixedTitle || `${title} | ${SITE_NAME}`;
   return `<!doctype html>
 <html lang="en" data-root="${R}">
@@ -202,7 +202,7 @@ function blogIndex(c, shell, SITE) {
 function browseNav(c, R) {
   const row = (label, links) => (links.length ? `<div class="browse-row"><span class="label">${label}</span><ul>${links.join('')}</ul></div>` : '');
   return `<nav class="browse" aria-label="Browse the blog">${[
-    row('Stories', c.projectHubs.map((h) => `<li><a href="${R}projects/${h.slug}/">${esc(h.name)}</a></li>`)),
+    row('Stories', c.projectHubs.filter((h) => h.items.length).map((h) => `<li><a href="${R}projects/${h.slug}/">${esc(h.name)}</a></li>`)),
     row('Series', c.seriesHubs.map((s) => `<li><a href="${R}blog/series/${s.slug}/">${esc(s.name)}</a></li>`)),
     row('Topics', c.tagHubs.map((h) => `<li><a href="${R}topics/${h.tag}/">${esc(h.label)}</a></li>`)),
     row('Cheat sheets', c.sheets.map((s) => `<li><a href="${R}${s.route}/">${esc(s.tool)}</a></li>`)),
@@ -221,6 +221,34 @@ function hubPage(c, md, shell, SITE, { route, kind, title, description, intro, i
         <header class="page-head"><p class="series-label">${esc(kind)}</p><h1>${withDot(title)}</h1><span class="bar"></span><p class="lead">${esc(description)}</p></header>
         ${intro ? `<div class="prose hub-intro">${md.render(intro.body)}</div>` : ''}
         ${ordered ? `<ol class="story-list">${items.map((e) => `<li>${card(e, R)}</li>`).join('')}</ol>` : list(items, R)}
+      </main>`,
+  });
+}
+
+/** One page per project: cover, what it is, diagrams, results, and the posts written about it. */
+function projectPage(c, md, shell, SITE, h) {
+  const meta = PROJECT_META[h.slug];
+  const route = `projects/${h.slug}`;
+  const { title, description } = h.intro.data;
+  const file = join(ROOT, 'content/projects/cases', `${h.slug}.html`);
+  const study = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const i = c.projectHubs.indexOf(h);
+  const next = c.projectHubs[(i + 1) % c.projectHubs.length];
+  return page(shell, SITE, {
+    route, title, description, nav: 'portfolio',
+    jsonld: [
+      { '@context': 'https://schema.org', '@type': 'CreativeWork', name: title, description, url: SITE + route + '/', image: `${SITE}images/projects/${h.slug}.webp`, sameAs: meta.repo, author: { '@type': 'Person', name: AUTHOR, url: SITE } },
+      breadcrumbs(SITE, [['Portfolio', 'portfolio'], [title, route]]),
+    ],
+    main: (R) => `<main id="main" class="main project-page">
+        <p class="crumbs"><a href="${R}portfolio/">← All projects</a></p>
+        <header class="page-head"><p class="series-label">${esc(meta.type)} · ${esc(meta.when)}</p><h1>${withDot(title)}</h1><span class="bar"></span><p class="lead">${esc(description)}</p>
+          <div class="btn-row"><a class="btn btn-primary" href="${meta.repo}" target="_blank" rel="noopener noreferrer">View repository</a>${h.items.length ? '<a class="btn" href="#posts">Read the posts</a>' : ''}</div></header>
+        <img class="project-cover" src="/images/projects/${h.slug}.webp" srcset="/images/projects/${h.slug}-720.webp 720w, /images/projects/${h.slug}.webp 1280w" sizes="(max-width: 768px) 92vw, 830px" width="1280" height="800" alt="${esc(meta.alt)}" fetchpriority="high" decoding="async" />
+        <div class="prose hub-intro">${md.render(h.intro.body)}</div>
+        ${study.replaceAll('{{R}}', R)}
+        ${h.items.length ? `<section class="sec" id="posts"><h2 class="sec-title">Posts from this project</h2><ol class="story-list">${h.items.map((e) => `<li>${card(e, R)}</li>`).join('')}</ol></section>` : ''}
+        <p class="cta-line"><a class="text-link" href="${R}projects/${next.slug}/">Next project: ${esc(next.name)} →</a></p>
       </main>`,
   });
 }
@@ -260,7 +288,8 @@ export async function renderSite({ drafts } = {}) {
     pages.set(`topics/${h.tag}`, hubPage(c, md, shell, SITE, { route: `topics/${h.tag}`, kind: 'Topic', title: h.label, description: h.intro?.data.description || `Posts and short notes by Karim Rabie about ${h.label}: what he built, what broke, and what he tested.`, intro: h.intro, items: h.items }));
   }
   for (const h of c.projectHubs) {
-    pages.set(`projects/${h.slug}`, hubPage(c, md, shell, SITE, { route: `projects/${h.slug}`, kind: 'Project story', title: h.name, description: h.intro?.data.description || `The ${h.name} project, one post per step, in the order the work happened.`, intro: h.intro, items: h.items, ordered: true }));
+    if (!h.intro) throw new Error(`content/projects/${h.slug}.md is missing or a draft`);
+    pages.set(`projects/${h.slug}`, projectPage(c, md, shell, SITE, h));
   }
   for (const s of c.seriesHubs) {
     pages.set(`blog/series/${s.slug}`, hubPage(c, md, shell, SITE, { route: `blog/series/${s.slug}`, kind: 'Series', title: s.name, description: `Every "${s.name}" post by Karim Rabie, in series order.`, items: s.items, ordered: true }));
