@@ -18,7 +18,7 @@ npm run verify    # vite build + postbuild + checks
 `npm run build` also writes `sitemap.xml`, `robots.txt`, `llms.txt` and `404.html` into `dist/` from the URL in `.env`.
 
 ## One setting to confirm: the site URL
-`.env` holds `VITE_SITE_URL` (default: the GitHub Pages address). Canonical URLs, Open Graph tags, JSON-LD, the sitemap and robots.txt all come from it. If you deploy to Cloudflare Pages or a custom domain, change that one line and rebuild. `public/_headers` only applies on Cloudflare; each page also carries a Content-Security-Policy meta tag, which works everywhere.
+`.env` holds `VITE_SITE_URL` (the Cloudflare Pages address). Canonical URLs, Open Graph tags, JSON-LD, the sitemap and robots.txt all come from it. If you deploy to Cloudflare Pages or a custom domain, change that one line and rebuild. `public/_headers` only applies on Cloudflare; each page also carries a Content-Security-Policy meta tag, which works everywhere.
 
 ## Where things are
 | What | Where |
@@ -30,10 +30,8 @@ npm run verify    # vite build + postbuild + checks
 | Logo set (mark, lockups, one-colour, favicon) | `public/logo-*.svg`, `public/favicon.svg` |
 | Certificates and badges | `public/images/certs/`, `public/images/badges/` |
 | Diagrams | inline SVG in the pages, images in `public/images/` |
-| Fonts (Poppins, DM Sans, a mono face) | `public/fonts/` |
+| Fonts (Poppins, Space Grotesk) | `public/fonts/` |
 | Checks | `scripts/check.mjs` (14 pages: links, anchors, canonical, shell, alt text, no inline styles, 250 KB budget) |
-
-To use Space Grotesk and JetBrains Mono, add the WOFF files to `public/fonts/` and change the `@font-face` rules and `--font-head` / `--font-mono` at the top of `styles.css`.
 
 ## Deploy
 GitHub Actions: `.github/workflows/ci.yml` runs `npm run verify`; `deploy.yml` publishes to GitHub Pages (Settings, Pages, Source: GitHub Actions). Asset paths are relative, so the sub-path works.

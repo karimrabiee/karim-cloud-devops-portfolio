@@ -1,3 +1,3 @@
 export default {
-  logoUrl: "https://karimrabie.dev/favicon.svg"
+  logoUrl: "https://karim-cloud-devops-portfolio.pages.dev/favicon.svg"
 };

@@ -85,6 +85,8 @@ $$('.seg[data-spy]').forEach((seg) => {
     entries.forEach((e) => { if (e.isIntersecting) mark(e.target.id); });
   }, { rootMargin: '-18% 0px -70% 0px' });
   targets.forEach((t) => io.observe(t));
+  // above the first section the first tab stays selected
+  addEventListener('scroll', () => { if (targets[0] && targets[0].getBoundingClientRect().top > innerHeight * .3) mark(targets[0].id); }, { passive: true });
   if (links[0]) links[0].setAttribute('aria-current', 'true');
   links.forEach((a) => a.addEventListener('click', (e) => {
     const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
@@ -156,26 +158,6 @@ $$('figure[data-layers]').forEach((fig) => {
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
   }));
 });
-
-/* ---------- typed tool line in the hero ---------- */
-const typed = $('#typed-words');
-if (typed) {
-  const words = ['Terraform', 'GitHub Actions', 'AWS', 'IAM OIDC', 'Linux and networking'];
-  let w = 0, i = 0, deleting = false, timer = 0;
-  const step = () => {
-    if (!motionOn()) { typed.textContent = words.join(', '); return; }
-    const word = words[w];
-    i += deleting ? -1 : 1;
-    typed.textContent = word.slice(0, i);
-    let delay = deleting ? 45 : 85;
-    if (!deleting && i === word.length) { deleting = true; delay = 1500; }
-    else if (deleting && i === 0) { deleting = false; w = (w + 1) % words.length; delay = 350; }
-    timer = setTimeout(step, delay);
-  };
-  const restart = () => { clearTimeout(timer); step(); };
-  step();
-  new MutationObserver(restart).observe(root, { attributes: true, attributeFilter: ['data-motion'] });
-}
 
 /* ---------- counters ---------- */
 function countUp(el) {
